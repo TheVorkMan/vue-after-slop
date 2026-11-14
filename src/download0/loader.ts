@@ -129,6 +129,11 @@ if (!is_jailbroken) {
 
   // Only wait for lapse - netctrl handles its own completion
   if (use_lapse) {
+    // A fatal Lapse left a heap we must not touch again.
+    if (jsmaf.lapse_fatal) {
+      throw new Error('Lapse failed fatally (' + jsmaf.lapse_fatal + ') - power the console off')
+    }
+
     const start_time = Date.now()
     const max_wait_seconds = 5
     const max_wait_ms = max_wait_seconds * 1000

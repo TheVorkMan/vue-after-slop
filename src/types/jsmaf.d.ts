@@ -75,4 +75,6 @@ declare namespace jsmaf {
   declare var remotePlay: boolean
 
   declare function openWebBrowser (url: string): void
+
+  declare var lapse_fatal: string | null
 }

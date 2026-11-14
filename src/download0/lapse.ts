@@ -64,6 +64,9 @@ let deletion_signal = new BigInt(0)
 let pipe_buf = new BigInt(0)
 let sd_pair: [BigInt, BigInt] | null = null
 
+// Probably can be excluded, but it *just works*
+let race_started = false
+
 let saved_fpu_ctrl = 0
 let saved_mxcsr = 0
 
@@ -1836,6 +1839,9 @@ export function lapse () {
   try {
     log('=== PS4 Lapse Jailbreak ===')
 
+    jsmaf.lapse_fatal = null
+    race_started = false
+
     FW_VERSION = get_fwversion()
     log('Detected PS4 firmware: ' + FW_VERSION)
 
@@ -1858,6 +1864,7 @@ export function lapse () {
     if (compare_version(FW_VERSION, '7.00') < 0 || compare_version(FW_VERSION, '12.02') > 0) {
       log('Unsupported PS4 firmware\nSupported: 7.00-12.02\nAborting...')
       send_notification('Unsupported PS4 firmware\nAborting...')
+      cleanup_fail()
       return false
     }
 
@@ -1871,12 +1878,18 @@ export function lapse () {
     if (!setup_success) {
       log('Setup failed')
       send_notification('Lapse: Setup failed')
+      cleanup_fail()
       return false
     }
     log('Setup completed')
 
     log('')
     log('=== STAGE 1: Double-free AIO ===')
+
+    // Set before the call, not after: an exception thrown inside the race means
+    // the frees may already have been doubled, and the full teardown (closing
+    // sockets, deleting AIO queues) is exactly what panics at that point.
+    race_started = true
 
     sd_pair = double_free_reqs2()
 
@@ -1885,11 +1898,13 @@ export function lapse () {
       send_notification('Lapse: FAILED at Stage 1')
       return false
     }
+
     log('Stage 1 completed')
 
     if (sds === null) {
       log('Failed to create socket list')
       send_notification('Lapse: FAILED at Stage 1 (sds creation)')
+      cleanup_fatal('stage 1: socket list creation failed')
       return false
     }
 
@@ -1898,7 +1913,7 @@ export function lapse () {
     const leak_result = leak_kernel_addrs(sd_pair, sds)
     if (leak_result === null) {
       log('Stage 2 kernel address leak failed')
-      cleanup_fail()
+      cleanup_fatal('stage 2: kernel address leak failed')
       return false
     }
     log('Stage 2 completed')
@@ -1927,7 +1942,7 @@ export function lapse () {
 
     if (pktopts_sds === null) {
       log('Stage 3 double free SceKernelAioRWRequest failed')
-      cleanup_fail()
+      cleanup_fatal('stage 3: pktopts double free failed')
       return false
     }
 
@@ -1948,7 +1963,7 @@ export function lapse () {
 
     if (arw_result === null) {
       log('Stage 4 get arbitrary kernel read/write failed')
-      cleanup_fail()
+      cleanup_fatal('stage 4: kernel read/write failed')
       return false
     }
 
@@ -2067,11 +2082,17 @@ export function lapse () {
   } catch (e) {
     log('Lapse error: ' + (e as Error).message)
     alert('Lapse error: ' + (e as Error).message)
-    // utils.notify('Reboot and try again!') its in cleanup_fail() already
     log((e as Error).stack ?? '')
 
-    // Ensure the minimal fail-safe cleanup runs on unexpected throws
-    cleanup_fail()
+    
+    if (race_started) {
+      // Once the race has been entered the heap may already be doubled; only a
+      // clean pre-race abort may tear everything down.
+      cleanup_fatal('unexpected error: ' + (e as Error).message)
+    } else {
+      // Ensure the minimal fail-safe cleanup
+      cleanup_fail()
+    }
 
     return false
   }
@@ -2145,6 +2166,9 @@ function cleanup () {
   }
 }
 
+// The race never doubled a free, so every fd and every AIO request we still
+// hold is in a known-good state. Tear it all down while the exploit still owns
+// the process instead of leaving it to the app teardown.
 function cleanup_fail () {
   utils.notify('Lapse Failed! reboot and try again! UwU')
 
@@ -2153,7 +2177,28 @@ function cleanup_fail () {
     jsmaf.root.children.push(bg_fail)
   }
 
-  log('Performing minimal cleanup on failure...')
+  log('Kernel is clean - performing full cleanup...')
+  cleanup()
+}
+
+// The kernel heap may now hold a double free we cannot account for. Only the
+// two things that cannot touch freed kernel memory are safe here: releasing
+// the blocked AIO workers and putting the thread back where it was. Sockets,
+// AIO queues and aliased allocations are deliberately left alone - closing
+// them turns failed attempt into a panic.
+function cleanup_fatal (reason: string) {
+  if (typeof jsmaf !== 'undefined') {
+    jsmaf.lapse_fatal = reason
+  }
+
+  utils.notify('LAPSE FAILED - EXPECT KERNEL PANIC!\nRestart the console')
+
+  // Safely push to the UI array if it exists
+  if (typeof jsmaf !== 'undefined' && typeof bg_fail !== 'undefined') {
+    jsmaf.root.children.push(bg_fail)
+  }
+
+  log('Performing fail-safe cleanup (kernel state unknown): ' + reason)
   try {
     // Thanks to Al-Azif for this minimal cleanup on failure.
     // Thanks to RandQalan for pointing it out.
