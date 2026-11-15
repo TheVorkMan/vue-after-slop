@@ -2084,7 +2084,6 @@ export function lapse () {
     alert('Lapse error: ' + (e as Error).message)
     log((e as Error).stack ?? '')
 
-    
     if (race_started) {
       // Once the race has been entered the heap may already be doubled; only a
       // clean pre-race abort may tear everything down.
