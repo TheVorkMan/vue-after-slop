@@ -125,14 +125,15 @@ declare class Video {
 
 declare var bg_success: Image
 declare var bg_fail: Image
-declare var bgmClip: jsmaf.AudioClip | null | undefined
-declare function startBgmIfEnabled (): void
-declare function stopBgm (): void
 
 /* The syscall bridge and its BigInt, defined by types.js as globals for every later script. */
 declare var utils: typeof import('download0/types').utils
 
 /* The payload module is a script too: its globals are what the screens call. */
+declare function setTimeout (handler: () => void, ms: number): number
+
+declare function clearTimeout (timer: number): void
+
 declare function payload_dir (): string
 declare function payload_list_error (): string
 declare function list_payloads (): string[]
