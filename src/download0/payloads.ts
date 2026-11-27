@@ -19,19 +19,23 @@ var PAYLOAD_USERLAND_TRIED = false
 /* Why the last listing came back empty, '' when it did not fail, so the screen does not blame the folder for an open that never happened. */
 var PAYLOAD_LIST_ERROR = ''
 
-/* The syscalls below are registered by name, so the bridge holds them as unknown values and each one is shaped here once. */
-const payload_sys = fn as unknown as {
-  pl_read: (fd: BigInt, buf: BigInt, count: BigInt) => BigInt
-  pl_write: (fd: BigInt, buf: BigInt, count: BigInt) => BigInt
-  pl_open: (path: BigInt, flags: BigInt, mode: BigInt) => BigInt
-  pl_close: (fd: number) => BigInt
-  pl_socket: (domain: number, type: number, proto: number) => BigInt
-  pl_connect: (fd: BigInt, addr: BigInt, len: BigInt) => BigInt
-  pl_setsockopt: (fd: number, level: number, name: number, value: BigInt, len: number) => BigInt
-  pl_stat: (path: BigInt, buf: BigInt) => BigInt
-  pl_getdirentries: (fd: BigInt, buf: BigInt, count: BigInt, base: BigInt) => BigInt
-  pl_getpid: () => BigInt
-  pl_kill: (pid: BigInt, signal: BigInt) => BigInt
+/* The syscalls below are registered by name, so the bridge holds them as unknown values; the view is resolved on use, because types.js arrives with userland.js, after this file is loaded. */
+type PayloadSyscalls = {
+pl_read: (fd: BigInt, buf: BigInt, count: BigInt) => BigInt
+pl_write: (fd: BigInt, buf: BigInt, count: BigInt) => BigInt
+pl_open: (path: BigInt, flags: BigInt, mode: BigInt) => BigInt
+pl_close: (fd: number) => BigInt
+pl_socket: (domain: number, type: number, proto: number) => BigInt
+pl_connect: (fd: BigInt, addr: BigInt, len: BigInt) => BigInt
+pl_setsockopt: (fd: number, level: number, name: number, value: BigInt, len: number) => BigInt
+pl_stat: (path: BigInt, buf: BigInt) => BigInt
+pl_getdirentries: (fd: BigInt, buf: BigInt, count: BigInt, base: BigInt) => BigInt
+pl_getpid: () => BigInt
+pl_kill: (pid: BigInt, signal: BigInt) => BigInt
+}
+
+function payload_sys (): PayloadSyscalls {
+  return fn as unknown as PayloadSyscalls
 }
 
 function payload_dir () {
@@ -163,7 +167,7 @@ function list_payloads () {
   }
 
   try {
-    const fd = payload_sys.pl_open(utils.cstr(PAYLOAD_DIR), new BigInt(0, 0), new BigInt(0, 0))
+    const fd = payload_sys().pl_open(utils.cstr(PAYLOAD_DIR), new BigInt(0, 0), new BigInt(0, 0))
     const fd_num = payload_num(fd)
 
     if (payload_is_error(fd) || fd_num === -1) {
@@ -176,7 +180,7 @@ function list_payloads () {
     const base = mem.malloc(8)
 
     for (;;) {
-      const read = payload_sys.pl_getdirentries(fd, buf, new BigInt(DIRENT_CHUNK), base)
+      const read = payload_sys().pl_getdirentries(fd, buf, new BigInt(DIRENT_CHUNK), base)
       const n = payload_num(read)
 
       if (payload_is_error(read) || !(n > 0)) break
@@ -187,7 +191,7 @@ function list_payloads () {
       if (n < DIRENT_CHUNK) break
     }
 
-    payload_sys.pl_close(fd_num)
+    payload_sys().pl_close(fd_num)
   } catch (e) {
     PAYLOAD_LIST_ERROR = 'listing threw: ' + (e as Error).message
     log('[payloads] listing threw: ' + (e as Error).message)
@@ -201,7 +205,7 @@ function list_payloads () {
 /* The whole file in memory, because the loaders take the payload as the body of a POST and the bytes have to come from somewhere this process can write. */
 function read_payload (path: string) {
   const stat_buf = mem.malloc(0x78)
-  const stat_ret = payload_sys.pl_stat(utils.cstr(path), stat_buf)
+  const stat_ret = payload_sys().pl_stat(utils.cstr(path), stat_buf)
 
   if (payload_is_error(stat_ret)) {
     log('[payloads] cannot stat ' + path)
@@ -220,7 +224,7 @@ function read_payload (path: string) {
     return null
   }
 
-  const fd_ret = payload_sys.pl_open(utils.cstr(path), new BigInt(0, 0), new BigInt(0, 0))
+  const fd_ret = payload_sys().pl_open(utils.cstr(path), new BigInt(0, 0), new BigInt(0, 0))
   if (payload_is_error(fd_ret)) {
     log('[payloads] cannot open ' + path)
     return null
@@ -232,14 +236,14 @@ function read_payload (path: string) {
 
   while (off < size) {
     const chunk = Math.min(HTTP_CHUNK, size - off)
-    const read = payload_sys.pl_read(new BigInt(0, fd), buf.add(new BigInt(0, off)), new BigInt(0, chunk))
+    const read = payload_sys().pl_read(new BigInt(0, fd), buf.add(new BigInt(0, off)), new BigInt(0, chunk))
     const n = payload_num(read)
 
     if (payload_is_error(read) || !(n > 0)) break
     off += n
   }
 
-  payload_sys.pl_close(fd)
+  payload_sys().pl_close(fd)
 
   if (off !== size) {
     log('[payloads] read ' + off + '/' + size + ' bytes from ' + path)
@@ -254,7 +258,7 @@ function write_all (fd: number, buf: BigInt, size: number) {
 
   while (off < size) {
     const chunk = Math.min(HTTP_CHUNK, size - off)
-    const wrote = payload_sys.pl_write(new BigInt(0, fd), buf.add(new BigInt(0, off)), new BigInt(0, chunk))
+    const wrote = payload_sys().pl_write(new BigInt(0, fd), buf.add(new BigInt(0, off)), new BigInt(0, chunk))
     const n = payload_num(wrote)
 
     if (payload_is_error(wrote) || !(n > 0)) return false
@@ -281,14 +285,14 @@ function post_payload (port: number, target: string, data: { buf: BigInt, size: 
   view.setUint8(3, port & 0xff)
   view.setUint32(4, 0x0100007F, true)        // 127.0.0.1
 
-  const sock = payload_sys.pl_socket(2, 1, 0)         // AF_INET, SOCK_STREAM
+  const sock = payload_sys().pl_socket(2, 1, 0)         // AF_INET, SOCK_STREAM
   if (payload_is_error(sock)) return { ok: false, why: 'socket() failed', body: '' }
 
   const fd = payload_num(sock)
-  const connected = payload_sys.pl_connect(new BigInt(0, fd), sockaddr, new BigInt(0, 16))
+  const connected = payload_sys().pl_connect(new BigInt(0, fd), sockaddr, new BigInt(0, 16))
 
   if (payload_is_error(connected)) {
-    payload_sys.pl_close(fd)
+    payload_sys().pl_close(fd)
     return { ok: false, why: 'nothing is listening on ' + port, body: '' }
   }
 
@@ -298,7 +302,7 @@ function post_payload (port: number, target: string, data: { buf: BigInt, size: 
   mem.view(timeout).setBigInt(8, new BigInt(0, 0), true)
 
   let can_read = false
-  try { can_read = !payload_is_error(payload_sys.pl_setsockopt(fd, 0xffff, 0x1006, timeout, 16)) } catch (e) { can_read = false }
+  try { can_read = !payload_is_error(payload_sys().pl_setsockopt(fd, 0xffff, 0x1006, timeout, 16)) } catch (e) { can_read = false }
   if (!can_read) log('[payloads] no receive timeout on the socket -- reading no reply')
 
   const head = 'POST ' + target + ' HTTP/1.1\r\n' +
@@ -314,7 +318,7 @@ function post_payload (port: number, target: string, data: { buf: BigInt, size: 
   let reply = ''
   if (sent && can_read) {
     const reply_buf = mem.malloc(HTTP_REPLY_MAX)
-    const read = payload_sys.pl_read(new BigInt(0, fd), reply_buf, new BigInt(0, HTTP_REPLY_MAX))
+    const read = payload_sys().pl_read(new BigInt(0, fd), reply_buf, new BigInt(0, HTTP_REPLY_MAX))
 
     if (!payload_is_error(read)) {
       const n = payload_num(read)
@@ -325,7 +329,7 @@ function post_payload (port: number, target: string, data: { buf: BigInt, size: 
     }
   }
 
-  payload_sys.pl_close(fd)
+  payload_sys().pl_close(fd)
 
   if (!sent) return { ok: false, why: 'the loader dropped the connection', body: reply }
 
@@ -341,13 +345,13 @@ function close_vue () {
   let killed = false
 
   try {
-    const pid = payload_sys.pl_getpid()
+    const pid = payload_sys().pl_getpid()
     const pid_num = payload_num(pid)
 
     log('[payloads] closing Vue (pid ' + pid_num + ')')
     try { restore_jb_handles('payload') } catch (e) { log('[payloads] handle restore: ' + (e as Error).message) }
 
-    const ret = payload_sys.pl_kill(pid, new BigInt(0, 9))
+    const ret = payload_sys().pl_kill(pid, new BigInt(0, 9))
     killed = !payload_is_error(ret)
     log('[payloads] kill(' + pid_num + ', SIGKILL) -> ' + ret.toString())
   } catch (e) {
