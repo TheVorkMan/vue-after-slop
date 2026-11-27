@@ -125,6 +125,9 @@ declare class Video {
 
 declare var bg_success: Image
 declare var bg_fail: Image
+declare var success_hint: jsmaf.Text
+
+declare function alert (message: string): void
 
 /* The syscall bridge and its BigInt, defined by types.js as globals for every later script. */
 declare var utils: typeof import('download0/types').utils

@@ -87,5 +87,10 @@ declare namespace jsmaf {
   declare var autoload_prompted: boolean | undefined
   declare var jb_screen: boolean
   declare var circleIsAdvanceButton: boolean
+  declare var loader_has_run: boolean
+  declare var afterglow: { dump?: (bytes?: number) => number } | undefined
+  declare var afterglow_root: boolean | undefined
+  declare var kernel_dump: (bytes?: number) => number
+  declare var afterglow_dump: (bytes?: number) => number
   declare var success_left: boolean | undefined
 }
