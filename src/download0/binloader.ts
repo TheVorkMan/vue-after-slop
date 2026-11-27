@@ -432,7 +432,7 @@ export function binloader_init () {
         continue
       }
 
-      for (let off = 0; off < shdr.sh_size.lo + shdr.sh_size.hi * 0x100000000; off += shdr.sh_entsize) {
+      for (let off = 0; off < shdr.sh_size.lo + shdr.sh_size.hi * 0x100000000; off += shdr.sh_entsize.valueOf()) {
         const rela_offset = off + shdr.sh_offset.lo + shdr.sh_offset.hi * 0x100000000
         const rela = bl_read_relocation_entry(buf_addr, rela_offset)
         if (rela.r_info.lo === R_X86_64_RELATIVE) {
@@ -571,11 +571,13 @@ export function binloader_init () {
             const killId = jsmaf.setInterval(function () {
               jsmaf.clearInterval(killId)
               log('Sending SIGKILL to PID ' + pid_num)
-              fn.kill(pid, new BigInt(0, 9))
+              const kill_sig = fn.kill as (pid: BigInt, sig: BigInt) => BigInt
+              kill_sig(pid, new BigInt(0, 9))
             }, closeDelay)
           } else {
             log('CONFIG.autoclose enabled - closing now')
-            fn.kill(pid, new BigInt(0, 9))
+            const kill_sig = fn.kill as (pid: BigInt, sig: BigInt) => BigInt
+            kill_sig(pid, new BigInt(0, 9))
           }
         } else {
           /* Autoclose is off, so the app stays open -- and it must stay usable. */
