@@ -1,12 +1,13 @@
 {
     "config": {
-        "autolapse": false,
-        "autopoop": false,
+        "autostart": false,
+        "autostart_skip": true,
+        "autostart_increase_delay": false,
+        "autoload_payload": "",
         "autoclose": false,
         "autoclose_delay": 3000,
-        "music": true,
         "jb_behavior": 0,
+        "afterglow_dump": false,
         "theme": "default"
-    },
-    "payloads": []
+    }
 }

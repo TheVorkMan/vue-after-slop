@@ -31,13 +31,25 @@ declare var debugging: {
 declare var is_jailbroken: boolean
 
 declare var CONFIG: {
-  autolapse?: boolean;
-  autopoop?: boolean;
+  autostart?: boolean;
+  autostart_increase_delay?: boolean;
+  autoload_payload?: string;
   autoclose?: boolean;
-  music?: boolean;
+  autoclose_delay?: number;
+  afterglow_dump?: boolean;
+  jb_behavior?: number;
+  theme?: string;
 } | undefined
 
-declare var payloads: string[] | undefined
+declare var vaf_fs: {
+  FORMS: string[]
+  read: (filename: string, callback: (error: Error | null, data?: string) => void) => void
+  write: (filename: string, content: string, callback: (error: Error | null, url?: string) => void) => void
+  remove: (filename: string, callback: (error: Error | null) => void) => void
+}
+
+declare function vaf_native_confirm (question: string): string
+
 
 declare var kernel_offset: (typeof import('download0/kernel').ps4_kernel_offset_list[keyof typeof import('download0/kernel').ps4_kernel_offset_list]) & {
   PROC_FD?: number,
