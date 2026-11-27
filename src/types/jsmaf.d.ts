@@ -77,4 +77,13 @@ declare namespace jsmaf {
   declare function openWebBrowser (url: string): void
 
   declare var lapse_fatal: string | null
+
+  declare var alert: (...args: unknown[]) => unknown
+  declare var kernel_open: boolean
+  declare var menu_restore: (() => void) | undefined
+  declare var bl_load_from_file: ((path: string, skip_autoclose?: boolean) => boolean) | undefined
+  declare var chain_failed: string | undefined
+  declare var chain_failed_spent: boolean | undefined
+  declare var autoload_prompted: boolean | undefined
+  declare var success_left: boolean | undefined
 }
