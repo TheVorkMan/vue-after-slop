@@ -85,5 +85,6 @@ declare namespace jsmaf {
   declare var chain_failed: string | undefined
   declare var chain_failed_spent: boolean | undefined
   declare var autoload_prompted: boolean | undefined
+  declare var jb_screen: boolean
   declare var success_left: boolean | undefined
 }

@@ -128,3 +128,12 @@ declare var bg_fail: Image
 declare var bgmClip: jsmaf.AudioClip | null | undefined
 declare function startBgmIfEnabled (): void
 declare function stopBgm (): void
+
+/* The syscall bridge and its BigInt, defined by types.js as globals for every later script. */
+declare var utils: typeof import('download0/types').utils
+
+/* The payload module is a script too: its globals are what the screens call. */
+declare function payload_dir (): string
+declare function payload_list_error (): string
+declare function list_payloads (): string[]
+declare function run_payload (name: string, close_after?: boolean): boolean
