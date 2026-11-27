@@ -355,23 +355,17 @@ function close_vue () {
   }
 
   if (!killed) {
-    /* The syscall said no, so the image's own exit helper is the next path, and the runtime's exit the last one. */
-    log('[payloads] the syscall kill did not take -- trying vaf_kill_vue()')
+    /* The syscall said no, so the runtime's own exit is all that is left. */
+    log('[payloads] the syscall kill did not take -- calling jsmaf.exit()')
     try {
-      if (typeof vaf_kill_vue === 'function') {
-        vaf_kill_vue()
-      } else {
-        log('[payloads] the exit helper was not loaded -- calling jsmaf.exit()')
-        jsmaf.exit()
-      }
+      jsmaf.exit()
       killed = true
     } catch (e) {
-      log('[payloads] the exit path threw: ' + (e as Error).message)
+      log('[payloads] jsmaf.exit() threw: ' + (e as Error).message)
     }
   }
 
-  if (killed) jsmaf.exit()
-  else log('[payloads] Vue is still running -- the screen gets its keys back')
+  if (!killed) log('[payloads] Vue is still running -- the screen gets its keys back')
 
   return killed
 }
