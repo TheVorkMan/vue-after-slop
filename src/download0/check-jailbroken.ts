@@ -1,28 +1,15 @@
-import { fn, BigInt } from 'download0/types'
+import { fn } from 'download0/types'
 
+/* Is this process still held by the app sandbox? The uid used to be the test here, and it was wrong: a PS4 application already runs as uid 0, so getuid() returns 0 and setuid(0) "succeeds" on a console that has never been jailbroken. */
 export function checkJailbroken (): boolean {
-  fn.register(24, 'getuid', [], 'bigint')
-  fn.register(23, 'setuid', ['number'], 'bigint')
-
-  const uidBefore = fn.getuid()
-  const uidBeforeVal = uidBefore instanceof BigInt ? uidBefore.lo : uidBefore
-  log('UID before setuid: ' + uidBeforeVal)
-
-  log('Attempting setuid(0)...')
+  fn.register(0x249, 'is_in_sandbox', [], 'bigint')
 
   try {
-    const setuidResult = fn.setuid(0)
-    const setuidRet = setuidResult instanceof BigInt ? setuidResult.lo : setuidResult
-    log('setuid returned: ' + setuidRet)
+    const sandbox = Number(fn.is_in_sandbox())
+    log('sandbox: ' + sandbox + (sandbox === 0 ? ' (outside)' : ' (inside)'))
+    return sandbox === 0
   } catch (e) {
-    log('setuid threw exception: ' + (e as Error).toString())
+    log('sandbox check failed: ' + (e as Error).message)
+    return false
   }
-
-  const uidAfter = fn.getuid()
-  const uidAfterVal = uidAfter instanceof BigInt ? uidAfter.lo : uidAfter
-  log('UID after setuid: ' + uidAfterVal)
-
-  const jailbroken = uidAfterVal === 0
-  log(jailbroken ? 'Already jailbroken' : 'Not jailbroken')
-  return jailbroken
 }

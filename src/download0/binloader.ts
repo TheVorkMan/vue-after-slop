@@ -1,6 +1,7 @@
 import { fn, BigInt, mem, utils } from 'download0/types'
 import { libc_addr } from 'download0/userland'
 import { show_success } from 'download0/loader'
+import { restore_jb_handles } from 'download0/lapse'
 
 // bin_loader.js - ELF/binary loader for PS4 after vue-after-free jailbreak
 // Ported from netflix N Hack for ps4
@@ -21,22 +22,17 @@ export function binloader_init () {
 
   log('binloader_init(): Dependencies OK, initializing...')
 
-  // thrd_create and thrd_join offsets in libc
+  // thrd_create offset in libc
   const THRD_CREATE_OFFSET = 0x555A0
-  const THRD_JOIN_OFFSET = 0x55410
 
-  // Register thrd_create and thrd_join from libc
+  // Register thrd_create from libc
   const thrd_create_addr = libc_addr.add(new BigInt(0, THRD_CREATE_OFFSET))
-  const thrd_join_addr = libc_addr.add(new BigInt(0, THRD_JOIN_OFFSET))
 
   fn.register(thrd_create_addr, 'thrd_create', ['bigint', 'bigint', 'bigint'], 'bigint')
-  fn.register(thrd_join_addr, 'thrd_join', ['bigint', 'bigint'], 'bigint')
 
   const thrd_create = fn.thrd_create
-  const thrd_join = fn.thrd_join
 
   log('thrd_create @ ' + thrd_create_addr.toString())
-  log('thrd_join @ ' + thrd_join_addr.toString())
 
   // Register syscalls needed for binloader
   fn.register(0xBC, 'stat_sys', ['bigint', 'bigint'], 'bigint')
@@ -77,6 +73,9 @@ export function binloader_init () {
   const MAX_PAYLOAD_SIZE = 4 * 1024 * 1024  // 4MB max
   const READ_CHUNK = 32768  // 32KB chunks for faster transfer
   const PAGE_SIZE = 16384  // PS4 page size
+
+  /* The payload runs as a thread in this process, so autoclose 0 is a SIGKILL that takes it along before it can leave userland. */
+  const AUTOCLOSE_FLOOR_MS = 20000
 
   // ELF magic bytes
   const ELF_MAGIC = 0x464C457F  // "\x7fELF" as little-endian uint32
@@ -546,7 +545,13 @@ export function binloader_init () {
 
         // Check if autoclose is enabled
         if (typeof CONFIG !== 'undefined' && CONFIG.autoclose && !BinLoader.skip_autoclose) {
-          const closeDelay = (typeof CONFIG !== 'undefined' && CONFIG.autoclose_delay) ? CONFIG.autoclose_delay : 0 // set to 20000 for ps4 hen
+          let closeDelay = (typeof CONFIG !== 'undefined' && CONFIG.autoclose_delay) ? CONFIG.autoclose_delay : 0 // set to 20000 for ps4 hen
+          /* 0 is not "close right after success", it is "kill the app before the payload runs": the payload is a thread here, and SIGKILL takes it along. */
+          if (!(closeDelay > 0)) {
+            closeDelay = AUTOCLOSE_FLOOR_MS
+            log('autoclose: 0 asks to kill the app before the payload can leave' +
+              ' userland -- waiting ' + (closeDelay / 1000) + ' s instead')
+          }
 
           fn.register(0x14, 'getpid', [], 'bigint')
           fn.register(0x25, 'kill', ['bigint', 'bigint'], 'bigint')
@@ -554,6 +559,11 @@ export function binloader_init () {
           const pid = fn.getpid()
           const pid_num = (pid instanceof BigInt) ? pid.lo : pid
           log('Current PID: ' + pid_num)
+
+          // The app is about to die and its teardown releases one vnode/prison
+          // reference per handle, so the originals go back now, while the
+          // kernel read/write primitive is still alive.
+          restore_jb_handles('autoclose')
 
           if (closeDelay > 0) {
             log('CONFIG.autoclose enabled - closed after ' + (closeDelay / 1000) + ' seconds...')
@@ -568,22 +578,8 @@ export function binloader_init () {
             fn.kill(pid, new BigInt(0, 9))
           }
         } else {
-        // Call thrd_join to wait for thread completion
-        // int thrd_join(thrd_t thr, int *res);
-          log('Waiting for thread to complete (thrd_join)...')
-          const join_ret = thrd_join(
-            thr_id,              // thrd_t thr
-            thread_result        // int *res
-          )
-
-          if (join_ret.eq(0)) {
-            const result_val = mem.view(thread_result).getUint32(0, true)
-            log('Thread completed successfully with result: ' + result_val)
-          } else {
-            log('WARNING: thrd_join returned: ' + join_ret.toString())
-          }
-
-          log('Binloader complete - thread has finished')
+          /* Autoclose is off, so the app stays open -- and it must stay usable. */
+          log('Autoclose is off -- the payload thread keeps running, Vue stays open')
         }
       } else {
         log('ERROR: thrd_create failed with return value: ' + ret.toString())
@@ -778,17 +774,6 @@ export function binloader_init () {
   function bin_loader_main () {
     log('=== PS4 Payload Loader ===')
 
-    if (typeof payloads !== 'undefined') {
-      for (const payload of payloads) {
-        log('Loading payload: ' + payload)
-        if (bl_file_exists(payload)) {
-          bl_load_from_file(payload, true)
-        } else {
-          log(payload + ' not found!')
-        }
-      }
-    }
-
     // Priority 1: Check for USB payload on usb0-usb4 (like BD-JB does)
     for (const usb_path of USB_PAYLOAD_PATHS) {
       const usb_size = bl_file_exists(usb_path)
@@ -827,9 +812,14 @@ export function binloader_init () {
     if (!is_jailbroken) {
       bin_loader_main()
     } else {
-      bl_load_from_file('/download0/payloads/elfldr.elf')
+      // No bundled payload any more: on an already rooted console there is
+      // nothing of ours to load.
+      log('Already jailbroken -- no payload load')
     }
   }
+
+  /* Published once, so the Payloads screen can hand a chosen file to the same loader that starts payload.bin instead of initializing binloader again. */
+  jsmaf.bl_load_from_file = bl_load_from_file
 
   return {
     bl_load_from_file,
