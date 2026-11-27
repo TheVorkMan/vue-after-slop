@@ -4,6 +4,7 @@ import { sysctlbyname, kernel, is_kernel_rw_available, malloc, read8, write64 } 
 import { lapse } from 'download0/lapse'
 import { binloader_init } from 'download0/binloader'
 import { checkJailbroken } from 'download0/check-jailbroken'
+import { afterglow_dump_read, afterglow_jailbreak, afterglow_kernel_open, afterglow_kernel_open_probe, afterglow_supports } from 'download0/afterglow'
 
 if (jsmaf.loader_has_run) {
   throw new Error(jsmaf.kernel_open === true
@@ -391,8 +392,8 @@ function start_jailbreak () {
 
   if (!is_jailbroken) {
     /* One place decides which exploit runs: 0 = Auto, 1 = Afterglow only, 2 = Lapse only. */
-    const lapse_fw = compare_version(FW_VERSION, '7.00') >= 0 && compare_version(FW_VERSION, '12.02') <= 0
-    const try_afterglow = (jb_method === 1 || (jb_method === 0 && !lapse_fw)) && afterglow_supports(FW_VERSION)
+    const lapse_fw = compare_version(FW_VERSION!, '7.00') >= 0 && compare_version(FW_VERSION!, '12.02') <= 0
+    const try_afterglow = (jb_method === 1 || (jb_method === 0 && !lapse_fw)) && afterglow_supports(FW_VERSION!)
     let afterglow_root = false
 
     log('[afterglow] method=' + jb_method + ' fw=' + FW_VERSION +
@@ -403,7 +404,7 @@ function start_jailbreak () {
       if (typeof jb_mark === 'function') jb_mark()
 
       try {
-        afterglow_root = afterglow_jailbreak(FW_VERSION)
+        afterglow_root = afterglow_jailbreak(FW_VERSION!)
       } catch (e) {
         log('[afterglow] chain threw: ' + (e as Error).message)
       }
@@ -584,7 +585,7 @@ function start_jailbreak () {
 function dump_via_interface (base: BigInt, want: number) {
   const copyout = kernel.copyout
   if (!copyout) { log('[dump] the kernel interface cannot copy out'); return -1 }
-  return afterglow_dump_read(function (src, dst, len) {
+  return afterglow_dump_read(function (src: BigInt, dst: BigInt, len: number) {
     copyout(src, dst, new BigInt(len))
     return true
   }, base, want, 'lapse')
