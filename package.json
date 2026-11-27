@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "build": "babel --extensions \".ts\" src --out-dir dist && mkdir -p dist/download0/img && cp -r src/download0/img/text src/download0/img/susec src/download0/img/feil dist/download0/img/",
+    "build": "rm -rf dist/download0 && babel --extensions \".ts\" src --out-dir dist && mkdir -p dist/download0/themes/default && cp src/download0/themes/index.json dist/download0/themes/ && cp src/download0/themes/default/*.png src/download0/themes/default/*.jpg dist/download0/themes/default/",
     "lint": "eslint . --ext .ts,.js",
     "lint:fix": "eslint . --ext .ts,.js --fix"
   },
