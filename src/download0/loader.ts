@@ -23,10 +23,7 @@ include('kernel.js')
 include('check-jailbroken.js')
 include('afterglow_offsets.js')
 include('afterglow.js')
-try { include('includes/fs.js') } catch (e) { /* re-reading config.json is optional */ }
-try { include('includes/keys.js') } catch (e) { /* the success screen keeps its raw key code */ }
-try { include('includes/confirm.js') } catch (e) { /* the autoload question is logged as skipped */ }
-try { include('payloads.js') } catch (e) { /* autoload is logged as not loaded */ }
+
 log('All scripts loaded')
 
 /* The success screen: the picture, and the one button that leaves it. */
