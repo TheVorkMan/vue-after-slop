@@ -38,6 +38,11 @@ const NUM_LEAKS = 32
 const NUM_CLOBBERS = 8
 const MAX_AIO_IDS = 0x80
 
+// Stage 1 (the AIO double-free race) is deliberately byte-for-byte the upstream
+// implementation: it is timing sensitive and only verified code may run there.
+// Per-attempt bounds, marker handshakes and outcome enums were removed after
+// they turned a working race into a 100% failure on hardware.
+
 const AIO_CMD_READ = 1
 const AIO_CMD_FLAG_MULTI = 0x1000
 const AIO_CMD_MULTI_READ = 0x1001
@@ -63,9 +68,20 @@ let ready_signal = new BigInt(0)
 let deletion_signal = new BigInt(0)
 let pipe_buf = new BigInt(0)
 let sd_pair: [BigInt, BigInt] | null = null
-
-// Probably can be excluded, but it *just works*
+// True from the moment the stage 1 race is entered: from there on the kernel
+// heap may hold a doubled free, so only the fail-safe cleanup may run.
 let race_started = false
+
+// A word the sandbox escape overwrites in place, with the value that was there
+// before it did. fd_rdir/fd_jdir are vnode references and cr_prison is a prison
+// reference: the kernel releases one of each when the process dies
+// (fdescfree/crfree), so a process that leaves them replaced frees vnodes it
+// holds no reference on - the `panic: free: address ... has not been allocated`
+// at KillApp. The uid and capability words are plain values, saved and restored
+// through the same table so the process exits exactly as it started.
+type SavedWord = { addr: BigInt; width: 4 | 8; value: BigInt }
+
+let saved_handles: SavedWord[] | null = null
 
 let saved_fpu_ctrl = 0
 let saved_mxcsr = 0
@@ -1036,10 +1052,11 @@ function leak_kernel_addrs (sd_pair: [BigInt, BigInt], sds: BigInt[]) {
   set_evf_flags(evf, 0xff00)
 
   const kernel_addr = read64(buf.add(0x28))
-  log('"evf cv" string addr: ' + hex(kernel_addr))
+  /* toString, not hex: these are kernel pointers (0xFFFFFFFF8xxxxxxx), and a value like that is a NaN double, so anything that asks a JS number for it throws. */
+  log('"evf cv" string addr: ' + kernel_addr.toString())
 
   const kbuf_addr = read64(buf.add(0x40)).sub(0x38) // -0x38
-  log('Kernel buffer addr: ' + hex(kbuf_addr))
+  log('Kernel buffer addr: ' + kbuf_addr.toString())
 
   const wbufsz = 0x80
   const wbuf = malloc(wbufsz)
@@ -1861,10 +1878,11 @@ export function lapse () {
       return amaj === bmaj ? amin - bmin : amaj - bmaj
     }
 
+    /* Gated here as well as in loader.ts: above 12.02 the dispatcher never selects Lapse. */
     if (compare_version(FW_VERSION, '7.00') < 0 || compare_version(FW_VERSION, '12.02') > 0) {
       log('Unsupported PS4 firmware\nSupported: 7.00-12.02\nAborting...')
       send_notification('Unsupported PS4 firmware\nAborting...')
-      cleanup_fail()
+      cleanup_clean_fail()
       return false
     }
 
@@ -1878,7 +1896,7 @@ export function lapse () {
     if (!setup_success) {
       log('Setup failed')
       send_notification('Lapse: Setup failed')
-      cleanup_fail()
+      cleanup_clean_fail()
       return false
     }
     log('Setup completed')
@@ -1896,6 +1914,9 @@ export function lapse () {
     if (sd_pair === null) {
       log('[FAILED] Stage 1')
       send_notification('Lapse: FAILED at Stage 1')
+      // Deliberately left exactly as upstream: the race function reports its own
+      // failure, and closing anything on this path is the known panic vector.
+      // The fail image is drawn by cleanup_fatal() only when we know more.
       return false
     }
 
@@ -1904,6 +1925,7 @@ export function lapse () {
     if (sds === null) {
       log('Failed to create socket list')
       send_notification('Lapse: FAILED at Stage 1 (sds creation)')
+      // The double free already happened: this is not a clean abort any more.
       cleanup_fatal('stage 1: socket list creation failed')
       return false
     }
@@ -1991,6 +2013,10 @@ export function lapse () {
     const proc_fd = kernel.read_qword(proc.add(kernel_offset.PROC_FD!))!
     const ucred = kernel.read_qword(proc.add(OFFSET_P_UCRED))!
 
+    // Snapshot every word the escape is about to replace, so the originals can
+    // go back before the app is killed.
+    save_jb_handles(proc_fd, ucred)
+
     kernel.write_dword(ucred.add(0x04), 0)  // cr_uid
     kernel.write_dword(ucred.add(0x08), 0)  // cr_ruid
     kernel.write_dword(ucred.add(0x0C), 0)  // cr_svuid
@@ -2074,27 +2100,80 @@ export function lapse () {
     }
 
     log('Stage 5 completed - JAILBROKEN')
-    // utils.notify("The Vue-after-Free team congratulates you\nLapse Finished OK\nEnjoy freedom");
 
     cleanup()
 
     return true
   } catch (e) {
     log('Lapse error: ' + (e as Error).message)
+    /* The stack first: alert() blocks until it is dismissed, and a dialog that waits for a person must not hold the one line that says where this broke. */
+    log('Lapse error at: ' + ((e as Error).stack ?? 'no stack'))
     alert('Lapse error: ' + (e as Error).message)
-    log((e as Error).stack ?? '')
 
+    // Once the race has been entered the heap may already be doubled; only a
+    // clean pre-race abort may tear everything down.
     if (race_started) {
-      // Once the race has been entered the heap may already be doubled; only a
-      // clean pre-race abort may tear everything down.
       cleanup_fatal('unexpected error: ' + (e as Error).message)
     } else {
-      // Ensure the minimal fail-safe cleanup
-      cleanup_fail()
+      cleanup_clean_fail()
     }
 
     return false
   }
+}
+
+function read_kernel_word (addr: BigInt, width: 4 | 8) {
+  if (width === 4) return new BigInt(0, Number(kernel.read_dword(addr) ?? 0))
+  return kernel.read_qword(addr) ?? new BigInt(0)
+}
+
+// Snapshot every word stage 5 overwrites, so restore_jb_handles() can put the
+// process back exactly as it was.
+function save_jb_handles (proc_fd: BigInt, ucred: BigInt) {
+  const words: Array<[BigInt, 4 | 8]> = [
+    [ucred.add(0x04), 4], // cr_uid
+    [ucred.add(0x08), 4], // cr_ruid
+    [ucred.add(0x0C), 4], // cr_svuid
+    [ucred.add(0x10), 4], // cr_ngroups
+    [ucred.add(0x14), 4], // cr_rgid
+    [ucred.add(0x30), 8], // cr_prison
+    [ucred.add(0x60), 8], // sceCaps0
+    [ucred.add(0x68), 8], // sceCaps1
+    [proc_fd.add(0x10), 8], // fd_rdir
+    [proc_fd.add(0x18), 8] // fd_jdir
+  ]
+
+  saved_handles = words.map(([addr, width]) => ({ addr, width, value: read_kernel_word(addr, width) }))
+  log('Saved ' + saved_handles.length + ' jailbreak handle words for restore at exit')
+}
+
+// Put the snapshot back before the process is torn down: teardown releases
+// exactly one reference per handle. Only safe while the kernel read/write
+// primitive is alive, so it has to run before the app is killed; the writes are
+// idempotent, so calling it twice is harmless.
+export function restore_jb_handles (reason: string) {
+  const handles = saved_handles
+  if (handles === null) return true // the escape never ran, nothing to undo
+
+  try {
+    let mismatched = 0
+    for (const word of handles) {
+      if (word.width === 4) kernel.write_dword(word.addr, word.value.lo)
+      else kernel.write_qword(word.addr, word.value)
+      if (!read_kernel_word(word.addr, word.width).eq(word.value)) mismatched++
+    }
+
+    if (mismatched === 0) {
+      log('Restored ' + handles.length + ' jailbreak handle words (' + reason + ') - fdescfree/crfree are balanced again')
+      return true
+    }
+    log('[WARNING] ' + mismatched + '/' + handles.length + ' jailbreak handle words did not restore (' + reason + ')')
+  } catch (e) {
+    log('Jailbreak handle restore threw (' + reason + '): ' + (e as Error).message)
+  }
+
+  utils.notify('Handle restore failed - reboot the console instead of closing')
+  return false
 }
 
 function cleanup () {
@@ -2168,11 +2247,16 @@ function cleanup () {
 // The race never doubled a free, so every fd and every AIO request we still
 // hold is in a known-good state. Tear it all down while the exploit still owns
 // the process instead of leaving it to the app teardown.
-function cleanup_fail () {
-  utils.notify('Lapse Failed! reboot and try again! UwU')
+function cleanup_clean_fail () {
+  utils.notify('Lapse Failed! try again! UwU')
 
-  // Safely push to the UI array if it exists
-  if (typeof jsmaf !== 'undefined' && typeof bg_fail !== 'undefined') {
+  // The failure screen belongs to jb_screen: it also carries the reason and the
+  // way back. Pushing bg_fail here is what used to leave the picture under the
+  // menu the loader redraws a moment later.
+  if (typeof jb_fail === 'function') {
+    jb_fail('lapse failed -- the kernel is clean, the chain can be run again')
+  } else if (typeof jsmaf !== 'undefined' && typeof bg_fail !== 'undefined') {
+    jsmaf.root.children.length = 0
     jsmaf.root.children.push(bg_fail)
   }
 
@@ -2184,16 +2268,23 @@ function cleanup_fail () {
 // two things that cannot touch freed kernel memory are safe here: releasing
 // the blocked AIO workers and putting the thread back where it was. Sockets,
 // AIO queues and aliased allocations are deliberately left alone - closing
-// them turns failed attempt into a panic.
+// them is what turns a failed attempt into a panic.
 function cleanup_fatal (reason: string) {
   if (typeof jsmaf !== 'undefined') {
     jsmaf.lapse_fatal = reason
   }
 
-  utils.notify('LAPSE FAILED - EXPECT KERNEL PANIC!\nRestart the console')
+  // From stage 3 on the process teardown frees sockets whose kernel structs are
+  // already gone. Every exit runs that teardown - closing the app, a reboot from
+  // the menu, the power button alike - so the panic on shutdown cannot be avoided
+  // from here and is expected in this state. Cutting the power is the only way
+  // to skip it, and that is about the console, not about the app.
+  utils.notify('LAPSE FAILED - KERNEL STATE UNKNOWN\nAny shutdown will panic. Power cycle the console.')
 
-  // Safely push to the UI array if it exists
-  if (typeof jsmaf !== 'undefined' && typeof bg_fail !== 'undefined') {
+  if (typeof jb_fail === 'function') {
+    jb_fail('lapse failed fatally (' + reason + ') -- power the console off, any shutdown panics')
+  } else if (typeof jsmaf !== 'undefined' && typeof bg_fail !== 'undefined') {
+    jsmaf.root.children.length = 0
     jsmaf.root.children.push(bg_fail)
   }
 
