@@ -1,6 +1,8 @@
 /* Default theme: the menu, a glass row per item with an accent bar, drawn once and moved by render(state). */
 function vaf_theme_menu (ctx: { items: string[] }) {
-  jsmaf.root.children.push(vaf_ui.background())
+  /* A theme.json with a video takes the background; the picture is the fallback, and an image without the media helper keeps the picture too. */
+  const video = (typeof vaf_media === 'undefined') ? false : vaf_media.attach_video()
+  if (!video) jsmaf.root.children.push(vaf_ui.background())
 
   jsmaf.root.children.push(vaf_ui.text(140, 84, 'V U E   A F T E R   F R E E', 'uiTitle'))
   jsmaf.root.children.push(vaf_ui.text(142, 152, 'so sloooopy', 'uiHint'))

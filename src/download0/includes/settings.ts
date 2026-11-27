@@ -46,6 +46,9 @@ function vaf_screen_settings () {
 
   let loaded = false
 
+  /* Set once the chosen theme is not the one this boot drew, because a theme is read at boot and only a restart can apply another. */
+  let theme_pending = false
+
   /* What the selected row does, in the words of the run it changes. */
   function help_for () {
     const key = rows[state.current]!.key
@@ -59,7 +62,7 @@ function vaf_screen_settings () {
     if (key === 'autostart_increase_delay') return 'Wait 1.2 s longer before autostart, so the stop key can be pressed.'
     if (key === 'theme') {
       return 'Look of the menu and the other screens. ' + cfg.theme +
-        ' is saved now and loads at the next start.'
+        ' is saved now; leaving Settings restarts the app so it is drawn.'
     }
     return 'Close Vue a few seconds after the payload starts (autoclose_delay).'
   }
@@ -138,14 +141,35 @@ function vaf_screen_settings () {
       const list = vaf_theme.available
       const at = list.indexOf(cfg.theme)
       cfg.theme = list[(at + 1) % list.length]!
-      log('[settings] theme = ' + cfg.theme + ' -- it loads at the next start')
+      theme_pending = cfg.theme !== vaf_theme.name
+      log('[settings] theme = ' + cfg.theme + (theme_pending ? ' -- the app restarts when you leave' : ' -- already the one this boot drew'))
       save({ theme: cfg.theme })
     }
 
     render()
   }
 
+  /* debugging.restart() is the runtime's own reload; a build without it can only close, which needs Vue opened again. */
+  function restart () {
+    const debug = (typeof debugging === 'undefined') ? undefined : debugging
+
+    if (debug && typeof debug.restart === 'function') {
+      log('[settings] restarting so theme ' + cfg.theme + ' applies')
+      debug.restart()
+      return
+    }
+
+    log('[settings] debugging.restart() is not in this build -- closing Vue instead, open it again to see theme ' + cfg.theme)
+    jsmaf.exit()
+  }
+
   function backToMenu () {
+    if (theme_pending) {
+      jsmaf.onKeyDown = function () { /* the restart owns the app now */ }
+      restart()
+      return
+    }
+
     jsmaf.onKeyDown = function () { /* the menu owns the keys now */ }
     log('[settings] back to the menu')
     vaf_screen_menu()

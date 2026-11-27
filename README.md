@@ -146,8 +146,9 @@ lists -- and starts the chosen `.elf` or `.bin` through the binloader that alrea
 opened from another application: it is part of GoldHEN's menu and exposes no call, URI or port, so
 this screen shares the folder and the payload format instead. The listing needs the kernel, so
 before a jailbreak it says so rather than showing an empty list.
-The old UI is gone -- payload menu and the bundled payloads, music, video, themed art, the random
-success/fail pictures and the WebSocket command channel.
+The old UI is gone -- the bundled payloads, the bundled music and video, themed art, the random
+success/fail pictures and the WebSocket command channel. A theme may still bring its own video and
+music, as described below.
 
 Controls come from one table, `includes/keys.ts`. The d-pad (4-7) and the left stick (55-58) move,
 the right stick (59-62) does the same, the face button the console uses to advance confirms and the
@@ -168,6 +169,20 @@ panels and bars come from two tiny textures, `panel.png` and `accent.png`, and a
 chain shows `bg-success.png` / `bg-fail.jpg` again -- the success screen carries one button back to
 the menu.
 
+A theme may also bring a video and a music track of its own. It names them in
+`themes/<name>/theme.json`, one file each in the same folder:
+
+```json
+{ "video": "bg.mp4", "audio": "bgm.wav" }
+```
+
+Both keys are optional and a name with a slash in it is ignored, so the files stay inside the theme
+folder. The video is the menu background -- the menu pushes it before its rows and stops it when a
+screen is opened from the menu -- and the music starts with the menu and keeps playing on the
+screens opened from it. A build without `Video` or `AudioClip` logs one line and draws the theme's
+picture instead. The layout decides: `vaf_media.attach_video()` returns true when the video took
+the background, and the default `main.ts` draws `vaf_ui.background()` only when it did not.
+
 The WebSocket server on port 40404 stays as a log **out** only (`src/ws.py` on the PC); anything a
 client sends is ignored, so the app cannot be made to eval code from the network any more.
 
@@ -175,7 +190,9 @@ client sends is ignored, so the app cannot be made to eval code from the network
 
 # Config
 
-`config.json` ships in the image and is edited by the Settings screen; a restart applies it.
+`config.json` is not in the image: the app writes it with these defaults on the first start, and the
+Settings screen edits it afterwards. A restart applies it, and leaving Settings after a change of
+theme restarts the app on its own so the chosen look is drawn.
 
 ```json
 {

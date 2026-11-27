@@ -10,8 +10,9 @@
 // once, before anything else: switching screens is a function call, and a change
 // of theme applies at the next start.
 //
-// There is no payload host, no bundled payload, no music and no video; the
-// WebSocket server is kept as a log out only (port 40404, src/ws.py on the PC).
+// There is no payload host and no bundled payload; a theme may bring its own
+// video and music as themes/<name>/theme.json. The WebSocket server is kept as a
+// log out only (port 40404, src/ws.py on the PC).
 
 var WS_PORT = 40404
 
@@ -167,6 +168,7 @@ try {
 
   /* The chosen theme's three layout files, with a fallback to the default one, because a broken folder must not leave a blank screen. */
   function load_screens () {
+    load_shared('includes/media.js')
     load_shared('includes/ui.js')
     load_shared('includes/keys.js')
     load_shared('includes/config.js')

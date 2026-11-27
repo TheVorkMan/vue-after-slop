@@ -7,6 +7,8 @@ function vaf_screen_menu () {
   }
 
   vaf_ui.init()
+  /* The helper is a file of its own, so an image rebuilt before it existed still draws a menu. */
+  if (typeof vaf_media !== 'undefined') vaf_media.load()
 
   log('Loading menu...')
 
@@ -37,6 +39,9 @@ function vaf_screen_menu () {
     }
 
     jsmaf.onKeyDown = function () { /* the screen this opens owns the keys now */ }
+
+    /* The picture belongs to the menu; the music is left running. */
+    if (typeof vaf_media !== 'undefined') vaf_media.pause_video()
 
     if (state.current === 0) {
       log('Starting the jailbreak...')
