@@ -32,15 +32,6 @@ declare namespace jsmaf {
     broadcast (data: string): void
   }
 
-  declare class AudioClip {
-    volume: number
-
-    constructor ()
-    open (url: string): void
-    stop (): void
-    close (): void
-  }
-
   declare class XMLHttpRequest {
     readyState: number
     status: number
@@ -81,7 +72,6 @@ declare namespace jsmaf {
   declare var alert: (...args: unknown[]) => unknown
   declare var kernel_open: boolean
   declare var menu_restore: (() => void) | undefined
-  declare var bl_load_from_file: ((path: string, skip_autoclose?: boolean) => boolean) | undefined
   declare var chain_failed: string | undefined
   declare var chain_failed_spent: boolean | undefined
   declare var autoload_prompted: boolean | undefined

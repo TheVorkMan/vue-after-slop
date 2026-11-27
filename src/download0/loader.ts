@@ -611,20 +611,3 @@ jsmaf.afterglow_dump = kernel_dump
 log('[afterglow] kernel_dump() armed')
 
 refresh_config(start_jailbreak)
-
-export function run_binloader () {
-  log('Initializing binloader...')
-
-  try {
-    binloader_init()
-    log('Binloader initialized and running!')
-  } catch (e) {
-    log('ERROR: Failed to initialize binloader')
-    log('Error message: ' + (e as Error).message)
-    log('Error name: ' + (e as Error).name)
-    if ((e as Error).stack) {
-      log('Stack trace: ' + (e as Error).stack)
-    }
-    throw e
-  }
-}

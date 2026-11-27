@@ -101,28 +101,6 @@ declare class Style {
   })
 }
 
-declare class Video {
-  duration: number
-  visible: boolean
-  elapsed: number
-
-  onOpen: () => void
-  onerror: (err: string) => void
-  onstatechange: (state: string) => void
-
-  constructor (options: {
-    x: number
-    y: number
-    width: number
-    height: number
-    visible: boolean
-    autoplay: boolean
-  })
-  play (): void
-  open (url: string): void
-  close (): void
-}
-
 declare var bg_success: Image
 declare var bg_fail: Image
 declare var success_hint: jsmaf.Text

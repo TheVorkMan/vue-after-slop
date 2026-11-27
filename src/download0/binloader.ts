@@ -820,9 +820,6 @@ export function binloader_init () {
     }
   }
 
-  /* Published once, so the Payloads screen can hand a chosen file to the same loader that starts payload.bin instead of initializing binloader again. */
-  jsmaf.bl_load_from_file = bl_load_from_file
-
   return {
     bl_load_from_file,
     bl_network_loader
