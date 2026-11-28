@@ -426,7 +426,7 @@ function run_payload (name: string, close_after?: boolean) {
   log('[payloads] ' + name + ' handed to the loader (' + result.why + ')' +
     (should_close ? ' -- closing Vue' : ' -- Vue stays open'))
   try {
-    utils.notify(should_close ? name + ' started -- Vue closes now' : name + ' started')
+    utils.notify(should_close ? name + ' started, Vue closes now' : name + ' started')
   } catch (e) { /* no UI hook */ }
 
   if (!should_close) return true

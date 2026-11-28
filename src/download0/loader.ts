@@ -20,6 +20,7 @@ if (typeof libc_addr === 'undefined') {
 }
 include('binloader.js')
 include('lapse.js')
+include('mmap_offsets.js')
 include('kernel.js')
 include('check-jailbroken.js')
 include('afterglow_offsets.js')
@@ -58,7 +59,7 @@ export function show_success (immediate?: boolean) {
 
     /* The screen says one thing, because there is one thing to do: go back. */
     if (typeof success_hint !== 'undefined' && success_hint) {
-      success_hint.text = 'press ' + (jsmaf.circleIsAdvanceButton ? 'X' : 'O') + ' -- back to the menu'
+      success_hint.text = 'press ' + (jsmaf.circleIsAdvanceButton ? 'X' : 'O') + ' to get back to the menu'
     }
 
     /* Leaving the screen is what cancels the autoload question below: a button pressed inside its delay must not be followed by a popup on the menu. */
@@ -565,7 +566,7 @@ function start_jailbreak () {
     }
     /* A chain that never ran -- no bootstrap for this firmware, or the forced method picking one that does not exist -- must still hand the screen back, or the app is left on a log with no working keys. */
     if (!use_lapse && !afterglow_root) {
-      log('[afterglow] nothing ran -- back to the menu')
+      log('[afterglow] nothing ran, getting back to the menu')
       show_menu()
     }
   } else {

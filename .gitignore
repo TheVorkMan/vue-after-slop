@@ -13,3 +13,7 @@ bun.lockb
 
 # Build output
 dist
+
+# Local image build: downloaded UFS2Tool (.tools/ufs2tool) and UFS2 images (.dat)
+.tools
+build

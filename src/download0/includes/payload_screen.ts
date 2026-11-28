@@ -54,10 +54,9 @@ function vaf_screen_payloads () {
       const why = payload_list_error()
       state.footer = (why !== '')
         ? why
-        : 'nothing in ' + payload_dir() + ' -- copy .elf or .bin payloads there'
+        : 'Nothing in ' + payload_dir() + ', copy payloads there.'
     } else {
-      state.footer = 'd-pad / stick move    ' + vaf_keys.confirmButton() + ' start    ' +
-        vaf_keys.backButton() + ' back    square autoload: ' + (autoload || 'none') +
+      state.footer = 'To put payload in auto-load, press SQUARE   Autoloading: ' + (autoload || 'none') +
         '    ' + (current + 1) + '/' + names.length
     }
 

@@ -4,7 +4,7 @@ function vaf_theme_settings (ctx: {
 }) {
   jsmaf.root.children.push(vaf_ui.background())
 
-  jsmaf.root.children.push(vaf_ui.text(140, 84, 'S E T T I N G S', 'uiTitle'))
+  jsmaf.root.children.push(vaf_ui.text(140, 84, 'Settings', 'uiTitle'))
 
   const rows = ctx.rows
 

@@ -4,8 +4,8 @@ function vaf_theme_menu (ctx: { items: string[] }) {
   const video = (typeof vaf_media === 'undefined') ? false : vaf_media.attach_video()
   if (!video) jsmaf.root.children.push(vaf_ui.background())
 
-  jsmaf.root.children.push(vaf_ui.text(140, 84, 'V U E   A F T E R   F R E E', 'uiTitle'))
-  jsmaf.root.children.push(vaf_ui.text(142, 152, 'so sloooopy', 'uiHint'))
+  jsmaf.root.children.push(vaf_ui.text(140, 84, 'Vue After Free', 'uiTitle'))
+  jsmaf.root.children.push(vaf_ui.text(142, 152, 'But purple!', 'uiHint'))
 
   const items = ctx.items
 

@@ -978,7 +978,7 @@ const afterglow = (function () {
     K = KERNEL[fw] || null
     const bootHex = BOOTSTRAP[fw] || null
     say('afterglow on ' + fw + ', host vue-after-free')
-    toast('Using Afterglow ' + fw)
+    // toast('Using Afterglow ' + fw)
 
     if (!K) { return finish('[0] no kernel table for ' + fw) }
     if (!bootHex) { return finish('[0] no bootstrap for ' + fw) }
@@ -1337,8 +1337,8 @@ const afterglow = (function () {
       const defused = teardown(k, kbase, ofs, shot.devs, shot.queues, hostFree)
       iface.defused = defused
       say(defused
-        ? 'handles defused -- this app may close'
-        : 'handles are NOT defused -- cold boot instead')
+        ? 'handles defused, this app may close'
+        : 'handles are NOT defused, cold boot instead')
 
       /* The dump is not a step of the chain any more: the gate is left open so it can be asked for from the menu, or by any script, at any point in this boot. */
       GATE_IFACE = k
@@ -1347,7 +1347,7 @@ const afterglow = (function () {
       save_report(defused)
       // Root is not a toast: GoldHEN's own notification is the success. A
       // teardown that did not take is the one thing worth interrupting for.
-      if (!defused) toast('Afterglow: the handles are NOT defused -- cold boot instead')
+      if (!defused) toast('Afterglow: the handles are NOT defused. Expect crash.')
       return true
     } catch (e) {
       return finish('[!] threw: ' + (e as Error).message)

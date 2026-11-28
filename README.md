@@ -214,6 +214,34 @@ theme restarts the app on its own so the chosen look is drawn.
   for it on the settings screen: it is set in the `config.json` baked into the image, and a save from
   the settings screen leaves it as it is.
 
+# Building
+
+One script builds everything, and the CI calls the same one:
+
+```sh
+./tools/build.sh                 # dist/ and build/download0.dat (256 MB)
+./tools/build.sh --skip-image    # dist/ only, for a quick babel round trip
+```
+
+`dist/download0` is the tree the console mounts: the compiled `.js`, the boot script, the themes with
+their art, the manifest and the empty folders the app writes into. `dist/savedata/localstorage.aes` is
+the encrypted save, and `build/download0.dat` is the UFS2 image itself. `.tools` and `build` are
+gitignored.
+
+The theme list is not in the source: the runtime has no readdir, so the staging step writes
+`themes/index.json` from the folders it finds under `src/download0/themes`, default first. A new
+theme is a new folder there.
+
+`build/vaf-install.zip` is the archive the `vaf-install` payload installs from: `download0.dat.zip`
+(the image inside a zip of its own), `localstorage.aes` from `dist/savedata`, `icon0.png` from
+`src/icon` and `fake-signin.bin` from `src/payloads`. The image has to be built, so
+`--skip-image` does not write the archive.
+
+It needs `npm`, `python3` with `cryptography` (`apt install python3-cryptography` on Ubuntu 24.04, or
+`pip install -r requirements.txt`), and `curl` plus `unzip` to fetch UFS2Tool the first time. The image
+is packed by UFS2Tool, so no root and no FreeBSD machine are needed. `npm run build` alone only runs
+babel, without the staging `tools/build.sh` does.
+
 # Credits (original Vue-After-Free implementation)
 
 - [c0w-ar](https://github.com/c0w-ar/) — Lapse and NetCtrl porting, Reverse Engineering

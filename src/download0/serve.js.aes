@@ -24,7 +24,6 @@ var DEFAULTS = {
   autoclose: false,
   autoclose_delay: 3000,
   jb_behavior: 0,
-  afterglow_dump: false,
   theme: 'default'
 }
 
@@ -112,12 +111,11 @@ try {
 
   var last_logged = {}
 
-  function note_input (name, code, is_keyboard) {
+  function note_input (name, code) {
     var key = name + ':' + code
     var now = Date.now()
     if (last_logged[key] && (now - last_logged[key]) < 250) return
     last_logged[key] = now
-    log('[k] ' + name + ' ' + code + (is_keyboard ? ' (keyboard)' : ' (pad code)'))
   }
 
   function pad_code (code) {
@@ -126,26 +124,20 @@ try {
 
   var claimed = []
 
-  function claim (name, is_keyboard) {
+  function claim (name) {
     try {
       jsmaf[name] = function (code) {
-        if (!is_keyboard && pad_code(code)) return
-        note_input(name, code, is_keyboard)
+        note_input(name, code)
       }
       claimed.push(name)
     } catch (e) { /* not assignable in this build */ }
   }
 
   var pad_hooks = ['onKeyUp', 'onKeyRepeat']
-  var keyboard_hooks = ['onKeyboardDown', 'onKeyboardUp', 'onKeyboardRepeat',
-    'onkeyboarddown', 'onkeyboardup', 'onkeyboardrepeat']
 
-  for (var ph = 0; ph < pad_hooks.length; ph++) claim(pad_hooks[ph], false)
-  for (var kh = 0; kh < keyboard_hooks.length; kh++) claim(keyboard_hooks[kh], true)
+  for (var ph = 0; ph < pad_hooks.length; ph++) claim(pad_hooks[ph])
 
   log('[k] input hooks claimed: ' + claimed.join(' '))
-  log('[k] a key would appear as "[k] onKeyboardDown N" (or the lower-case spelling) -- none has been seen yet')
-  if (typeof jsmaf.showOSK === 'function') log('[k] showOSK exists: the system keyboard dialog can be opened')
 
   /* Every shared file is loaded here, once, before any chain runs; include() is not usable afterwards. */
   function load_shared (name) {
@@ -221,7 +213,7 @@ try {
     }
 
     success_hint = new jsmaf.Text()
-    success_hint.text = 'press ' + (jsmaf.circleIsAdvanceButton ? 'O' : 'X') + ' - back to the menu'
+    success_hint.text = 'press ' + (jsmaf.circleIsAdvanceButton ? 'O' : 'X') + ' to get back to the menu'
     success_hint.x = 700
     success_hint.y = 860
     success_hint.style = 'button'
@@ -269,7 +261,7 @@ try {
         if (skipped) return
         skipped = true
         if (start_timer !== null) clearTimeout(start_timer)
-        log('autostart: stopped before the chain -- opening the menu')
+        log('autostart: stopped before the chain, opening the menu')
         // Deferred by one turn: this runs inside the pad handler, and the menu installs its own.
         setTimeout(open_menu, 0)
       }
@@ -296,7 +288,7 @@ try {
       return
     }
     if (typeof vaf_screen_menu !== 'function') {
-      log('ERROR: the menu was not loaded at boot -- staying on the log screen')
+      log('ERROR: the menu was not loaded at boot - staying on the log screen')
       return
     }
 
@@ -312,7 +304,7 @@ try {
       var raw = null
 
       if (err) {
-        log('config.json not found -- writing defaults')
+        log('config.json not found - writing defaults')
       } else {
         try {
           raw = (JSON.parse(data) || {}).config || {}

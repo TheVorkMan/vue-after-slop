@@ -1,8 +1,8 @@
 /* Default theme: the payload list, six scrolling rows with a green mark on the autoload one and a footer. */
 function vaf_theme_payloads (ctx: { visible: number }) {
   jsmaf.root.children.push(vaf_ui.background())
-  jsmaf.root.children.push(vaf_ui.text(140, 84, 'P A Y L O A D S', 'uiTitle'))
-  jsmaf.root.children.push(vaf_ui.text(142, 152, 'from /data/payloads  --  .elf or .bin', 'uiHint'))
+  jsmaf.root.children.push(vaf_ui.text(140, 84, 'Payloads', 'uiTitle'))
+  jsmaf.root.children.push(vaf_ui.text(142, 152, 'Loaded from /data/payloads', 'uiHint'))
 
   const VISIBLE = ctx.visible
   const ROW_X = 140

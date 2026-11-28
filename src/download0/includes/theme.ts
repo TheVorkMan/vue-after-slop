@@ -12,7 +12,7 @@ var vaf_theme = {
     return 'file:///../download0/' + vaf_theme.dir + '/' + file
   },
 
-  /* themes/index.json lists the folders, because the runtime has no readdir; a missing or broken file leaves the image with its one default theme. */
+  /* themes/index.json lists the folders, because the runtime has no readdir; tools/build.sh writes it from the folders it stages, and a missing or broken file leaves the image with its one default theme. */
   discover: function (done: (names: string[]) => void) {
     const fallback = function (why: string) {
       log('[theme] ' + why + ' -- only ' + vaf_theme.DEFAULT + ' is available')

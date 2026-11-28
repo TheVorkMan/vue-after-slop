@@ -2172,7 +2172,7 @@ export function restore_jb_handles (reason: string) {
     log('Jailbreak handle restore threw (' + reason + '): ' + (e as Error).message)
   }
 
-  utils.notify('Handle restore failed - reboot the console instead of closing')
+  utils.notify('Handle restore failed - reboot the console')
   return false
 }
 
@@ -2279,7 +2279,7 @@ function cleanup_fatal (reason: string) {
   // the menu, the power button alike - so the panic on shutdown cannot be avoided
   // from here and is expected in this state. Cutting the power is the only way
   // to skip it, and that is about the console, not about the app.
-  utils.notify('LAPSE FAILED - KERNEL STATE UNKNOWN\nAny shutdown will panic. Power cycle the console.')
+  utils.notify('LAPSE FAILED - KERNEL STATE UNKNOWN\n Expect crash!')
 
   if (typeof jb_fail === 'function') {
     jb_fail('lapse failed fatally (' + reason + ') -- power the console off, any shutdown panics')

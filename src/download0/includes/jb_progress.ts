@@ -180,7 +180,7 @@ function jb_fail (reason: string) {
   panel.alpha = 0.7
   jb_push(panel)
 
-  jb_text(100, 100, 'jbTitle', 'J A I L B R E A K   F A I L E D')
+  jb_text(100, 100, 'jbTitle', 'jelbrek fail')
   jb_text(100, 190, 'jbLine', reason)
   jb_text(100, 250, 'jbLine', 'after ' + elapsed + ' ms')
   jb_text(100, 990, 'jbLine', 'press ' + (jsmaf.circleIsAdvanceButton ? 'O' : 'X') + ' - back to the menu')

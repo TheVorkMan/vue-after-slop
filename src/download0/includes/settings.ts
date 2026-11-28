@@ -20,7 +20,7 @@ function vaf_screen_settings () {
   const rows: VafSettingRow[] = [
     { key: 'jb_behavior', label: 'JB Behavior', kind: 'choice', choices: ['Auto', 'Afterglow', 'Lapse'] },
     { key: 'autostart', label: 'Auto Start', kind: 'toggle', choices: [] },
-    { key: 'autostart_increase_delay', label: 'Auto-start increase delay', kind: 'toggle', choices: [] },
+    { key: 'autostart_increase_delay', label: 'Auto Start increase delay', kind: 'toggle', choices: [] },
     { key: 'autoclose', label: 'Auto Close', kind: 'toggle', choices: [] },
     /* One value, not a row of words: the list can be any length and the layout only rewrites the name. */
     { key: 'theme', label: 'Theme', kind: 'name', choices: [] }
@@ -54,17 +54,16 @@ function vaf_screen_settings () {
     const key = rows[state.current]!.key
 
     if (key === 'jb_behavior') {
-      if (cfg.jb_behavior === 1) return 'Afterglow only -- nothing else is tried, even without a bootstrap.'
-      if (cfg.jb_behavior === 2) return 'Lapse only -- forced, and Afterglow is never started.'
-      return 'Auto -- afterglow where it has a bootstrap, Lapse on every other firmware.'
+      if (cfg.jb_behavior === 1) return 'Afterglow starts if it\'s supported'
+      if (cfg.jb_behavior === 2) return 'Lapse starts if it\'s supported'
+      return 'Auto-starts Lapse for supported FWs, Afterglow on later FWs'
     }
-    if (key === 'autostart') return 'Run the selected exploit as soon as Vue opens, without the menu.'
-    if (key === 'autostart_increase_delay') return 'Wait 1.2 s longer before autostart, so the stop key can be pressed.'
+    if (key === 'autostart') return 'Run the exploit as soon as Vue opens'
+    if (key === 'autostart_increase_delay') return 'Wait 1.2 s longer before autostart, so the stop key can be pressed'
     if (key === 'theme') {
-      return 'Look of the menu and the other screens. ' + cfg.theme +
-        ' is saved now; leaving Settings restarts the app so it is drawn.'
+      return 'Look of the menu and the other screens'
     }
-    return 'Close Vue a few seconds after the payload starts (autoclose_delay).'
+    return 'Closes Vue after a few seconds after the exploit starts'
   }
 
   function render () {
@@ -109,7 +108,7 @@ function vaf_screen_settings () {
     vaf_config.update(patch, function (ok) {
       log('[settings] ' + (ok
         ? 'saved and verified on disk'
-        : 'save did not land -- the value holds for this session only'))
+        : 'save did not land, the value holds for this session only'))
     })
   }
 

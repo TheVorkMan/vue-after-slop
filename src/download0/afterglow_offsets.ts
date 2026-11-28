@@ -20,7 +20,8 @@ export const VERI_GAP = 0x8eb
 /* sysent of the 12.00 family: the default for rows that carry none. */
 export const SYSENT = 0x1102b70
 
-const hex = function (v: number) {
+/* Not `hex`: every script here shares one global scope, and kernel.js exports its own hex for kernel pointers. */
+const hex32 = function (v: number) {
   let s = ''
   for (let i = 0; i < 4; i++) s += ('0' + ((v >>> (8 * i)) & 0xff).toString(16)).slice(-2)
   return s
@@ -31,9 +32,9 @@ export function bootstrap (mmap: [number, number], sysent: number) {
   const at = sysent + 11 * 0x30
   return 'b9820000c00f3248c1e22089c04809c2488d8a40feffff0f20c04825fffffeff0f22c0' +
     'c781900400000000000066c781b5040000eb0066c781b9040000eb00c681c2040000eb' +
-    '66c781b40a0000ff26488d91b40a0000c781' + hex(at) + '02000000488991' +
-    hex(at + 8) + 'c781' + hex(at + 0x2c) + '01000000c681' +
-    hex(mmap[0]) + '37c681' + hex(mmap[1]) + '37' +
+    '66c781b40a0000ff26488d91b40a0000c781' + hex32(at) + '02000000488991' +
+    hex32(at + 8) + 'c781' + hex32(at + 0x2c) + '01000000c681' +
+    hex32(mmap[0]) + '37c681' + hex32(mmap[1]) + '37' +
     '0f20c0480d000001000f22c031c0c3'
 }
 

@@ -34,7 +34,7 @@ function vaf_screen_menu () {
     if (state.current === 0 && spent()) {
       log('[menu] the chain already failed in this process (' + String(jsmaf.chain_failed) +
         ') -- starting loader.js again cannot help')
-      try { utils.notify('Afterglow failed: close the app, the console powers off by itself') } catch (e) { /* no UI hook */ }
+      try { utils.notify('Afterglow failed: reboot the console.') } catch (e) { /* no UI hook */ }
       return
     }
 
