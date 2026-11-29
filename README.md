@@ -197,9 +197,10 @@ babel, without the staging `tools/build.sh` does.
 
 # Credits (people that made implementations included in this project, and just helped me)
 
-- [well0nez](https://github.com/well0nez) — Afterglow original implementation.
+- [well0nez](https://github.com/well0nez) — Afterglow original implementation
 - [ArabPixel](https://github.com/ArabPixel) — WebKitty, of course!
-- [XxXJoker13XxX](https://github.com/Salru13) — Made VuE-patch and shared source with me, but in the end, parts of it wasn't used.
+- [Null](https://github.com/footyhamad) — Massive help with testing 12.50
+- [XxXJoker13XxX](https://github.com/Salru13) — Made VuE-patch and shared it's source with me
 
 # Credits (original VAF team)
 
