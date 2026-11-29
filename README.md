@@ -7,8 +7,10 @@
     Vue-After-Free, but purple.
 </p>
 
-# What does this fork do?
+# What this fork does ?
 This fork refactors many parts of original implementations and ports a new kernel exploit, and it's supposed to be chained with another Userland exploit (such as Slopkit or the previous Vue-After-Free installation) to be installed. So only the Manual method left. **It was made largerly relying on AI code.**
+
+Also check out [vaf-install](https://github.com/TheVorkMan/vaf-install) which was designed for this project!
 
 # Vue After Free Userland  
 CVE-2017-7117 is used for the userland, and has been chained with Lapse and Afterglow kernel exploits.
