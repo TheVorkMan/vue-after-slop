@@ -21,17 +21,17 @@ var PAYLOAD_LIST_ERROR = ''
 
 /* The syscalls below are registered by name, so the bridge holds them as unknown values; the view is resolved on use, because types.js arrives with userland.js, after this file is loaded. */
 type PayloadSyscalls = {
-pl_read: (fd: BigInt, buf: BigInt, count: BigInt) => BigInt
-pl_write: (fd: BigInt, buf: BigInt, count: BigInt) => BigInt
-pl_open: (path: BigInt, flags: BigInt, mode: BigInt) => BigInt
-pl_close: (fd: number) => BigInt
-pl_socket: (domain: number, type: number, proto: number) => BigInt
-pl_connect: (fd: BigInt, addr: BigInt, len: BigInt) => BigInt
-pl_setsockopt: (fd: number, level: number, name: number, value: BigInt, len: number) => BigInt
-pl_stat: (path: BigInt, buf: BigInt) => BigInt
-pl_getdirentries: (fd: BigInt, buf: BigInt, count: BigInt, base: BigInt) => BigInt
-pl_getpid: () => BigInt
-pl_kill: (pid: BigInt, signal: BigInt) => BigInt
+  pl_read: (fd: BigInt, buf: BigInt, count: BigInt) => BigInt
+  pl_write: (fd: BigInt, buf: BigInt, count: BigInt) => BigInt
+  pl_open: (path: BigInt, flags: BigInt, mode: BigInt) => BigInt
+  pl_close: (fd: number) => BigInt
+  pl_socket: (domain: number, type: number, proto: number) => BigInt
+  pl_connect: (fd: BigInt, addr: BigInt, len: BigInt) => BigInt
+  pl_setsockopt: (fd: number, level: number, name: number, value: BigInt, len: number) => BigInt
+  pl_stat: (path: BigInt, buf: BigInt) => BigInt
+  pl_getdirentries: (fd: BigInt, buf: BigInt, count: BigInt, base: BigInt) => BigInt
+  pl_getpid: () => BigInt
+  pl_kill: (pid: BigInt, signal: BigInt) => BigInt
 }
 
 function payload_sys (): PayloadSyscalls {

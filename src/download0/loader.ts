@@ -481,7 +481,6 @@ function start_jailbreak () {
     let use_lapse = false
 
     if (!afterglow_root) {
-
       if (jb_method === 1) {
         log('[afterglow] Afterglow only, but ' + FW_VERSION + ' has no bootstrap')
         utils.notify('Afterglow failed: no chain for ' + FW_VERSION)

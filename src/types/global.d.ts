@@ -51,7 +51,6 @@ declare var vaf_fs: {
 
 declare function vaf_native_confirm (question: string): string
 
-
 declare var kernel_offset: (typeof import('download0/kernel').ps4_kernel_offset_list[keyof typeof import('download0/kernel').ps4_kernel_offset_list]) & {
   PROC_FD?: number,
   PROC_PID?: number,
