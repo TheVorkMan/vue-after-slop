@@ -80,7 +80,7 @@ A network connection of any kind is required, before trying to run Vue please co
   1. Jailbreak your console.
   2. Enable FTP.
   3. Download PS Vue 1.01 pkg and 1.24 patch and place them on the USB. [Download](https://www.mediafire.com/file/45owcabezln2ykm/CUSA00960.zip/file)
-  5. Go to [vaf-install releases](https://github.com/TheVorkMan/vue-after-slop/releases/latest/) and download .elf file from the latest release.
+  5. Go to [vaf-install releases](https://github.com/TheVorkMan/vaf-install/releases/latest) and download .elf file from the latest release.
 
 * **Installation**
 
@@ -91,7 +91,7 @@ A network connection of any kind is required, before trying to run Vue please co
 * **Payload**
 
   8. Place `vaf-install.elf` payload in `/data/payloads/`
-  9. Go to GoldHEN Settings -> `Utilities` -> `PayLoader` -> `PayLoader manager` -> Find `vaf-install` -> Execute it.
+  9. Go to GoldHEN Settings -> `Utilities` -> `PayLoader` -> `LaunchPad` -> Find `vaf-install.elf` -> Execute it.
 
 * **Usage**
 
@@ -112,7 +112,7 @@ A network connection of any kind is required, before trying to run Vue please co
 
   1. Jailbreak your console.
   2. Enable FTP.
-  3. Install Apollo Save Tool. [Download](https://github.com/bucanero/apollo-ps4/releases/latest)
+  3. Install Apollo Save Tool. [Download](https://github.com/TheVorkMan/vaf-install/releases/latest)
   4. Download PS Vue 1.01 pkg and 1.24 patch and place them on the USB. [Download](https://www.mediafire.com/file/45owcabezln2ykm/CUSA00960.zip/file)
   5. Open Apollo Save Tool and fake activate your account by going to `User Tools` -> `Activate PS4 Accounts`, and follow the instruction and then, exit. *(Explained: press R2 then X and then keep pressing `O` till you are asked if you want to exit to the XMB accept with `X` then restart the console and jailbreak again.)*
   6. Connect to the console with FTP.
@@ -140,7 +140,7 @@ A network connection of any kind is required, before trying to run Vue please co
 </details>
 
 Updating existing Vue-After-Free:
-- Download the `vaf-install.elf` from [vaf-install releases](https://github.com/TheVorkMan/vue-after-slop/releases/latest/) and place it in `/data/payloads`, and then just go to GoldHEN Settings -> `Utilities` -> `PayLoader` -> `PayLoader manager` -> Find `vaf-install` -> And execute it.
+- Download the `vaf-install.elf` from [vaf-install releases](https://github.com/TheVorkMan/vaf-install/releases/latest) and place it in `/data/payloads`, and then just go to GoldHEN Settings -> `Utilities` -> `PayLoader` -> `LaunchPad` -> Find `vaf-install.elf` -> And execute it.
 
 # FAQ & Troubleshooting
 
