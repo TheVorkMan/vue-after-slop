@@ -15,7 +15,7 @@ Also check out [vaf-install](https://github.com/TheVorkMan/vaf-install) which wa
 # Vue After Free Userland  
 CVE-2017-7117 is used for the userland, and has been chained with Lapse and Afterglow kernel exploits.
 
-**PS Vue app licence was revoked by Sony starting from the system starting with 13.50. Vue-After-Free is available only for firmwares up to 13.04**
+**PS Vue app licence was revoked by Sony starting from 13.50. Vue-After-Free is available only for firmwares up to 13.04**
 
 ## Vulnerability Scope
 KEX = Kernel Exploit
