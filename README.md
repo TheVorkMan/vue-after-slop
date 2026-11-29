@@ -21,7 +21,7 @@ CVE-2017-7117 is used for the userland, and has been chained with Lapse and Afte
 KEX = Kernel Exploit
 | vue-after-free (Userland) | Afterglow (KEX) | Lapse (KEX) |
 | :------------------------ | :-------------- | :---------- |
-| **5.05–13.04**                | 1.01-14.02     | 1.01–13.04  |
+| **5.05–13.04**                | 1.01-14.02     | 1.01–12.02  |
 
 * Afterglow is default for firmwares starting from 12.50, has support down to 8.00. Can be less stable than lapse in some cases. Still wasn't properly tested, so it's still experimental.
 * Lapse is default for firmwares starting from 7.00 up to 12.02.
