@@ -35,21 +35,23 @@ And it's also fast (compared to BD-JB, loading Slopkit website from cache). How 
 It's, also, stable.
 Below are requirments and instructions on how to install Vue-After-Free.
 
-Usually the Vue exploit uses the save file to load jailbreak data from the HDD, if the data becomes corrupted making you stuck on "There is a network communication issue" error" the Vue save backup can be used to recover (or reloaded in app through Apollo).
-
 ## Requirements
+~~*A network connection of any kind is required, before trying to run Vue please connect to a local network even if it does not have internet.*~~
+
+No longer needed!
 
 ### For Jailbroken PS4
-  * Any kind of network connection to launch the app.
   * Fake or legit activated PS4 user account.
-  * FTP access to the console.
-  * USB flash drive.
+  * Possibly internet access one-time.
+  * Or USB flash drive or FTP access to the console.
 
-  * PlayStation Vue 1.01 base and 1.24 patch. (Referred to as "PS Vue or Vue" later in the guide). [Download](https://www.mediafire.com/file/45owcabezln2ykm/CUSA00960.zip/file)   
+  * Optionally, PKG files PlayStation Vue 1.01 base and 1.24 patch. [Download](https://www.mediafire.com/file/45owcabezln2ykm/CUSA00960.zip/file)   
 
-# Setup Instructions
 
-### Connecting to the internet.
+### Setup Instructions
+<details>
+<summary>Connecting to the internet (if you don't know).</summary>
+
   1. Navigate to Settings > System > Automatic Downloads, and uncheck "Featured Content", "System Software Update Files" and "Application Update Files".
   2. Navigate to **Settings > Network > Set Up Internet Connection**
   3. Choose your connection type:
@@ -58,19 +60,41 @@ Usually the Vue exploit uses the save file to load jailbreak data from the HDD, 
   4. **IP Address Settings** Choose `Automatic`.
   5. **DHCP Host Name** Choose `Do not Specify`.
   6. **DNS Settings** Choose `Manual`.
-  7. Set **Primary DNS** to `127.0.0.2` or `62.210.38.117` (leave Secondary DNS blank). 127.0.0.2 will limit your to local network connections only, while the 62.210.. DNS is the Nomadic DNS which blocks Sony servers and allow a normal internet connection.
+  7. Set **Primary DNS** to `62.210.38.117` (leave Secondary DNS blank). This is the Nomadic DNS which blocks Sony servers and allows a normal internet connection.
   8. **MTU Settings** Choose "Automatic", **Proxy Server** Choose "Do Not Use".
   9. Press **Test Internet Connection** wait for the connection to establish. 
 > [!NOTE]
-> If you get an IP Address but do not get an internet connection then the 62.210... DNS is working. IF you get a successful internet connection it has failed to apply due to limitations in your local network. Please use the 127.0.0.2 DNS.
+> If you get an IP Address but do not get an internet connection then the 62.210... DNS is working. IF you get a successful internet connection it has failed to apply due to limitations in your local network.
 * The internet connection failing does not indicate that it actually cannot connect to the internet, it just means the PS4 cannot communicate with Sony servers which is the point of the DNS.
 
-
+</details>
 
 ### Installation (`vaf-install` payload, or without)
-A network connection of any kind is required, before trying to run Vue please connect to a local network even if it does not have internet. [Connection Instructions](https://github.com/Vuemony/vue-after-free?tab=readme-ov-file#connecting-to-the-internet)
 
-*WebKitty is Coming Soon™!*
+
+<details>
+<summary>WebKitty</summary>
+
+* **Setup**
+
+  1. Jailbreak your console.
+  2. Press down to get to the payloads.
+  3. Go to `Homebrew` tab.
+  4. Execute `PlayStation Vue v1.24` to install Vue app
+    * It might take multiply tries to install it. If it says any errors or doesn't download 1.24 patch after base, execute it again.
+
+  
+  5. *If you haven't already activated your account* -- Execute `Apollo Save Tool` to install Apollo.
+  6. Open Apollo, then fake activate your account by going to `User Tools` -> `Activate PS4 Accounts`, and follow the instruction and then, exit. *(**Dumbed down:** press R2 then X and then keep pressing `O` till you are asked if you want to exit to the XMB accept with `X` then restart the console and jailbreak again.)*
+  7. Execute `Vue-After-Slop (vaf-install)` to setup VAF.
+  8. You are done!
+
+* **Post-install**
+
+  9. To load GoldHEN payload in `/data/`, place it in the root of your USB storage, plug it in PS4. It will be loaded from `/data/` in the future so you do not need the USB after the first time. (But WebKitty might've done this already!)
+  10. Go to home screen, go to Vue app, run the exploit by pressing on the jailbreak button or configure auto-start. Auto-close can be also enabled.
+
+</details>
 
 <details>
 <summary>Manually loading files in.</summary>
@@ -78,30 +102,26 @@ A network connection of any kind is required, before trying to run Vue please co
 * **Setup**
 
   1. Jailbreak your console.
-  2. Enable FTP.
-  3. Download PS Vue 1.01 pkg and 1.24 patch and place them on the USB. [Download](https://www.mediafire.com/file/45owcabezln2ykm/CUSA00960.zip/file)
-  5. Go to [vaf-install releases](https://github.com/TheVorkMan/vaf-install/releases/latest) and download .elf file from the latest release.
+  2. *If you haven't already activated your account* -- Download [Apollo Save Tool](https://github.com/bucanero/apollo-ps4/releases/latest) and open it, then fake activate your account by going to `User Tools` -> `Activate PS4 Accounts`, and follow the instruction and then, exit. *(**Dumbed down:** press R2 then X and then keep pressing `O` till you are asked if you want to exit to the XMB accept with `X` then restart the console and jailbreak again.)*
+  3. Download PS Vue 1.01 pkg and 1.24 patch and place them on the USB or `/data/pkg/`. [Download](https://www.mediafire.com/file/45owcabezln2ykm/CUSA00960.zip/file)
+  4. Go to [Vue-After-Slop releases](https://github.com/TheVorkMan/vue-after-slop/releases/latest/) and download .zip file from the latest release.
+  5. Go to [vaf-install releases](https://github.com/TheVorkMan/vaf-install/releases/latest/) and download .bin file from the latest release.
 
 * **Installation**
 
-  6. Download PS Vue 1.01 pkg and 1.24 patch and place them on the USB or in `/data/pkg/`. [Download](https://www.mediafire.com/file/45owcabezln2ykm/CUSA00960.zip/file)
   7. Install PS Vue pkgs from package installer. Press `Yes` when it asks if you want to install it again (only for 1.01) then install the 1.24 patch.
     * Make sure `Enable Background Installation` in GoldHEN's `Debug Settings` is off!
 
 * **Payload**
 
-  8. Place `vaf-install.elf` payload in `/data/payloads/`
-  9. Go to GoldHEN Settings -> `Utilities` -> `PayLoader` -> `LaunchPad` -> Find `vaf-install.elf` -> Execute it.
+  8. Place `vaf-install.zip` in `/data/vaf-install/` or on your USB in `vaf-install/`
+  9. Place `vaf-install.elf` payload in `/data/payloads/` or on your USB in `payloads/`
+  9. Go to GoldHEN Settings -> `Utilities` -> `PayLoader` -> `PayLoader manager` -> Find `vaf-install` -> Execute it.
 
 * **Usage**
 
   10. To load GoldHEN payload in `/data/`, place it in the root of your USB storage, plug it in PS4. It will be loaded from `/data/` in the future so you do not need the USB after the first time. (But WebKitty might've done this already!)
-  11. Reboot your console then open PS Vue you will be told "This service requires you to sign in to PlayStation Network" press OK to continue, run the exploit by pressing on the jailbreak button or configure auto-start. Auto-close can be also enabled.
-
-* **Post-install**
-
-  12. Backup the current save file to a USB via the console settings! (`Application Saved Data Management` -> `Saved Data in System Storage` -> `Copy to USB Storage Device` -> Choose your USB if asked -> Select `Playstation Vue` -> Select `Application Data` -> Press `Copy` -> Overwrite if asked )
-  13. After jailbreaking, run the [np-fake-signin](https://github.com/Vuemony/vue-after-free/blob/main/README.md#np-fake-signin) payload to avoid the PSN pop-up (included in `/data/payloads`).
+  11. Run the exploit by pressing on the jailbreak button or configure auto-start. Auto-close can be also enabled.
 
 </details>
 
@@ -121,42 +141,35 @@ A network connection of any kind is required, before trying to run Vue please co
 
   7. Download the `vaf-install.zip` from releases. Unpack it.
   8. Go to the following path with FTP `/user/download/CUSA00960/` (create path if needed) and place `download0.dat` there.
-  9. On your USB unpack the save.zip ( or FTP to `/data/fakeusb/` ). The files will show up in USB Saves as if it is a real USB. It can be toggled in *Apollo Save Tool* `Settings` > `USB Saves Sources` to be the only thing displayed even while a real USB is plugged in.
-  10. In *Apollo Save Tool* go to `USB Saves`, select `Application Data   CUSA00960` and choose the option `Copy save game to HDD`.
-  11. Install PS Vue pkgs from package installer. Press `Yes` when it asks if you want to install it again (only for 1.01) then install the 1.24 patch.
+  9. Install PS Vue pkgs from package installer. Press `Yes` when it asks if you want to install it again (only for 1.01) then install the 1.24 patch.
   * Make sure `Enable Background Installation` in GoldHEN's `Debug Settings` is off!
 
 * **Usage**
 
-  12. To load GoldHEN payload in `/data/`, place it in the root of your USB storage, plug it in PS4. It will be loaded from `/data/` in the future so you do not need the USB after the first time.
-  13. Reboot your console then open PS Vue you will be told "This service requires you to sign in to PlayStation Network" press OK to continue, run the exploit by pressing on the jailbreak button or configure auto-start. Auto-close can be also enabled.
+  10. To load GoldHEN payload in `/data/`, place it in the root of your USB storage, plug it in PS4. It will be loaded from `/data/` in the future so you do not need the USB after the first time.
+  11. Reboot your console then open PS Vue you will be told "This service requires you to sign in to PlayStation Network" press OK to continue, run the exploit by pressing on the jailbreak button or configure auto-start. Auto-close can be also enabled.
 
 * **Post-install**
 
-  14. Backup the current save file to a USB via the console settings! (`Application Saved Data Management` -> `Saved Data in System Storage` -> `Copy to USB Storage Device` -> Choose your USB if asked -> Select `Playstation Vue` -> Select `Application Data` -> Press `Copy` -> Overwrite if asked )
-  15. After jailbreaking, run the [np-fake-signin](https://github.com/Vuemony/vue-after-free/blob/main/README.md#np-fake-signin) payload to avoid the PSN pop-up (include it in `/data/payloads`).
-  16. Lastly, there is `icon0.png` and `pic1.png`, which contains a custom icon. If you'd like to set it up - FTP `icon0.png` and `pic1.png` to `/user/appmeta/CUSA00960`, overwrite original with the custom one, delete `.dds` files from that folder and then reboot the console to see (but suspend also works).
+  12. Lastly, there is `icon0.png` and `pic1.png`, which contains a custom icon. If you'd like to set it up - FTP `icon0.png` and `pic1.png` to `/user/appmeta/CUSA00960`, overwrite original with the custom one, delete `.dds` files from that folder and then reboot the console to see (but suspend also works).
 
 </details>
 
 Updating existing Vue-After-Free:
-- Download the `vaf-install.elf` from [vaf-install releases](https://github.com/TheVorkMan/vaf-install/releases/latest) and place it in `/data/payloads`, and then just go to GoldHEN Settings -> `Utilities` -> `PayLoader` -> `LaunchPad` -> Find `vaf-install.elf` -> And execute it.
+- Just execute `Vue-After-Slop (vaf-install)` payload from WebKitty Homebrew tab!
 
 # FAQ & Troubleshooting
 
 > [!NOTE]
-> The Vue save file may occasionally reset. To avoid issues please copy the encrypted save to a USB, from the PS4 settings menu for the user that is used to run the jailbreak, for easy future recovery.
-
-> [!IMPORTANT]
-> DO NOT change your np environment via Debug Settings, it will cause you to be unable to use a backup save file. And makes it incompatible with the current fake sign in payload. 
+> You're a very beautiful, know that!
 
 **Q: Do I need an internet connection?**
-You need any form of a network connection, not specifically internet. You can use your mobile phone hotspot or anyting else available. Vue will not launch the exploit without a network connection and will display "There was a problem connecting to the internet". Please see [Connection Instructions](https://github.com/Vuemony/vue-after-free?tab=readme-ov-file#connecting-to-the-internet). **It's not possible to fix.**
+No, with the latest update the problem was erased entirely! But you still need it if you need to download VAF files :3
 
 **Q: I am getting "There is a network communication issue" error.**
-This indicates that either Vue has updated or your save file has reset. Use your own profile backup's save, to a USB and import it with the PS4 saved data management. Or if all the internal data, just readd everything. It is recommended to keep a copy of it which is signed to your main user or a spare user. For more specific instructions see the [Gettting the jailbreak again](https://github.com/Vuemony/vue-after-free#getting-the-jailbreak-again) section.
+Update your VAF.
 
-**Q: I am getting "This service requires you to sign in to PlayStation Network" even after replacing the save file, how can I fix it?**
+**Q: I am getting "This service requires you to sign in to PlayStation Network" even after install VAF, how can I fix it?**
 Your Vue app most likely updated. This usually happens when not using a DNS or blocking Sony servers. You will have to delete and reinstall it.
 
 **Q: I ran Vue and the app crashed?**
@@ -166,7 +179,7 @@ If the app crashes the exploit hasn't been loaded, restart the console and try a
 If a kernel panic occurred you may need to press the power button on your console twice (with some delay between), then retry running the exploit.
 
 **Q: Can I run the jailbreak offline?**
-No. PS Vue requires any form of network connection. **Internet** is not required, so you can use any network like home WiFi, a hotspot from your mobile phone, a network from a microcontroller like ESP32, or an Ethernet network from a repurposed PPPwn device.
+Yes, now you can!
 
 **Q: My Vue loads too slow (takes almost a minute). How do I fix it?**
 Most probably something is up with app's cache. Uninstalling Vue app, reinstalling the app and reapplying installation of Vue-After-Free afterwards should fix it.
@@ -179,6 +192,7 @@ Now a proper script exist:
 ```sh
 ./tools/build.sh                 # dist/ and build/download0.dat (256 MB)
 ./tools/build.sh --skip-image    # dist/ only, for a quick babel round trip
+./tools/build.sh --with-save     # ... plus localstorage.aes for the save patch
 ```
 
 `dist/download0` is the tree the console mounts: the compiled `.js`, the boot script, the themes with
@@ -200,7 +214,7 @@ babel, without the staging `tools/build.sh` does.
 - [well0nez](https://github.com/well0nez) — Afterglow original implementation
 - [ArabPixel](https://github.com/ArabPixel) — WebKitty, of course!
 - [Null](https://github.com/footyhamad) — Massive help with testing 12.50
-- [XxXJoker13XxX](https://github.com/Salru13) — Made VuE-patch and shared it's source with me
+- [XxXJoker13XxX](https://github.com/Salru13) — Made VuE-patch and shared it's source with me. Used his Offline bootstrap method.
 
 # Credits (original VAF team)
 
