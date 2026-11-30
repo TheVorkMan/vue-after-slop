@@ -65,13 +65,14 @@ function vaf_screen_menu () {
       log('Opening payloads...')
       vaf_screen_payloads()
     } else {
-      /* The exit helper is a script, not a callable, and include() is dead after a chain: the runtime's own exit is the fallback. */
-      try {
-        include('includes/kill_vue.js')
-      } catch (e) {
-        log('[menu] the exit script did not load (' + (e as Error).message + ') -- calling jsmaf.exit()')
-        jsmaf.exit()
+      /* close_vue() is loaded at boot with payloads.js, not included here: include() is dead after a chain, and Exit is the one entry that has to work there too. */
+      if (typeof close_vue === 'function') {
+        close_vue('exit')
+        return
       }
+
+      log('[menu] the exit helper was not loaded -- calling jsmaf.exit()')
+      jsmaf.exit()
     }
   }
 

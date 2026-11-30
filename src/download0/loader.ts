@@ -433,12 +433,12 @@ function start_jailbreak () {
         log('[afterglow] chain failed -- the apm pool is spent, not running Lapse')
         /* Closing is the way out of a spent boot, not a menu reboot: the apm state the failed free left is walked at exit, and the console powers itself off there -- that power-off is what makes the next start a clean one. */
         log('[afterglow] close the app: if the console powers off by itself, the next start is clean')
-        utils.notify('Afterglow failed: close the app, the console powers off by itself')
+        utils.notify('Afterglow failed: power cycle the console.')
         /* The failure screen, not the menu: drawing the menu here is what hid the failure picture -- it cleared the scene a moment after the chain had put anything up. */
         jsmaf.chain_failed = 'afterglow failed on ' + FW_VERSION
         if (typeof jb_fail === 'function') {
           try {
-            jb_fail('afterglow failed on ' + FW_VERSION + ' -- close the app, the console powers off by itself')
+            jb_fail('Afterglow failed on ' + FW_VERSION + ', power cycle the console.')
           } catch (e) {
             /* The notification is already out, so a thrown screen must not take the only way out with it. */
             log('[jb] the failure screen threw: ' + (e as Error).message + ' -- the menu instead')

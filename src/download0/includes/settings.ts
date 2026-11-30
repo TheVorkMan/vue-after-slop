@@ -159,7 +159,9 @@ function vaf_screen_settings () {
     }
 
     log('[settings] debugging.restart() is not in this build -- closing Vue instead, open it again to see theme ' + cfg.theme)
-    jsmaf.exit()
+    /* The same close the menu's Exit uses: the runtime's own exit is what crashes once a chain has run. */
+    if (typeof close_vue === 'function') close_vue('settings')
+    else jsmaf.exit()
   }
 
   function backToMenu () {

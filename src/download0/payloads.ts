@@ -340,36 +340,41 @@ function post_payload (port: number, target: string, data: { buf: BigInt, size: 
   return { ok, why: status === 0 ? 'sent' : 'HTTP ' + status, body: reply }
 }
 
-/* The payload runs in the loader's process now, so the handles our chain left open go back first, while the primitive is still alive, and then the app goes down. */
-function close_vue () {
+/* The one close this image has: the handles the chain left open go back first, while the primitive is still alive, and then the app is SIGKILLed -- after a chain the runtime's own exit is the shutdown that crashes. reason labels the log only: 'payloads' for a hand-off, 'exit' for the menu. */
+function close_vue (reason?: string) {
+  const tag = '[' + (reason || 'payloads') + ']'
   let killed = false
+
+  /* The menu's Exit reaches this file straight from boot, where nothing has set the userland side up yet. */
+  payload_userland()
+  payload_syscalls()
 
   try {
     const pid = payload_sys().pl_getpid()
     const pid_num = payload_num(pid)
 
-    log('[payloads] closing Vue (pid ' + pid_num + ')')
-    try { restore_jb_handles('payload') } catch (e) { log('[payloads] handle restore: ' + (e as Error).message) }
+    log(tag + ' closing Vue (pid ' + pid_num + ')')
+    try { restore_jb_handles(reason || 'payloads') } catch (e) { log(tag + ' handle restore: ' + (e as Error).message) }
 
     const ret = payload_sys().pl_kill(pid, new BigInt(0, 9))
     killed = !payload_is_error(ret)
-    log('[payloads] kill(' + pid_num + ', SIGKILL) -> ' + ret.toString())
+    log(tag + ' kill(' + pid_num + ', SIGKILL) -> ' + ret.toString())
   } catch (e) {
-    log('[payloads] closing threw: ' + (e as Error).message)
+    log(tag + ' closing threw: ' + (e as Error).message)
   }
 
   if (!killed) {
     /* The syscall said no, so the runtime's own exit is all that is left. */
-    log('[payloads] the syscall kill did not take -- calling jsmaf.exit()')
+    log(tag + ' the syscall kill did not take -- calling jsmaf.exit()')
     try {
       jsmaf.exit()
       killed = true
     } catch (e) {
-      log('[payloads] jsmaf.exit() threw: ' + (e as Error).message)
+      log(tag + ' jsmaf.exit() threw: ' + (e as Error).message)
     }
   }
 
-  if (!killed) log('[payloads] Vue is still running -- the screen gets its keys back')
+  if (!killed) log(tag + ' Vue is still running -- the screen gets its keys back')
 
   return killed
 }

@@ -75,24 +75,7 @@ No longer needed!
 <details>
 <summary>WebKitty</summary>
 
-* **Setup**
-
-  1. Jailbreak your console.
-  2. Press down to get to the payloads.
-  3. Go to `Homebrew` tab.
-  4. Execute `PlayStation Vue v1.24` to install Vue app
-    * It might take multiply tries to install it. If it says any errors or doesn't download 1.24 patch after base, execute it again.
-
-  
-  5. *If you haven't already activated your account* -- Execute `Apollo Save Tool` to install Apollo.
-  6. Open Apollo, then fake activate your account by going to `User Tools` -> `Activate PS4 Accounts`, and follow the instruction and then, exit. *(**Dumbed down:** press R2 then X and then keep pressing `O` till you are asked if you want to exit to the XMB accept with `X` then restart the console and jailbreak again.)*
-  7. Execute `Vue-After-Slop (vaf-install)` to setup VAF.
-  8. You are done!
-
-* **Post-install**
-
-  9. To load GoldHEN payload in `/data/`, place it in the root of your USB storage, plug it in PS4. It will be loaded from `/data/` in the future so you do not need the USB after the first time. (But WebKitty might've done this already!)
-  10. Go to home screen, go to Vue app, run the exploit by pressing on the jailbreak button or configure auto-start. Auto-close can be also enabled.
+# SOON
 
 </details>
 
@@ -104,7 +87,7 @@ No longer needed!
   1. Jailbreak your console.
   2. *If you haven't already activated your account* -- Download [Apollo Save Tool](https://github.com/bucanero/apollo-ps4/releases/latest) and open it, then fake activate your account by going to `User Tools` -> `Activate PS4 Accounts`, and follow the instruction and then, exit. *(**Dumbed down:** press R2 then X and then keep pressing `O` till you are asked if you want to exit to the XMB accept with `X` then restart the console and jailbreak again.)*
   3. Download PS Vue 1.01 pkg and 1.24 patch and place them on the USB or `/data/pkg/`. [Download](https://www.mediafire.com/file/45owcabezln2ykm/CUSA00960.zip/file)
-  4. Go to [Vue-After-Slop releases](https://github.com/TheVorkMan/vue-after-slop/releases/latest/) and download .zip file from the latest release.
+  4. Go to [Vue-After-Slop releases](https://github.com/TheVorkMan/vue-after-slop/releases/latest/) and download .zip file from the latest release, if you want to install it fully offline.
   5. Go to [vaf-install releases](https://github.com/TheVorkMan/vaf-install/releases/latest/) and download .bin file from the latest release.
 
 * **Installation**
@@ -114,7 +97,7 @@ No longer needed!
 
 * **Payload**
 
-  8. Place `vaf-install.zip` in `/data/vaf-install/` or on your USB in `vaf-install/`
+  8. Online - just run the payload. Offline (won't download) - place `vaf-install.zip` in `/data/vaf-install/` or on your USB in `vaf-install/`
   9. Place `vaf-install.elf` payload in `/data/payloads/` or on your USB in `payloads/`
   9. Go to GoldHEN Settings -> `Utilities` -> `PayLoader` -> `PayLoader manager` -> Find `vaf-install` -> Execute it.
 
@@ -156,7 +139,8 @@ No longer needed!
 </details>
 
 Updating existing Vue-After-Free:
-- Just execute `Vue-After-Slop (vaf-install)` payload from WebKitty Homebrew tab!
+- Download the `vaf-install.elf` from [vaf-install releases](https://github.com/TheVorkMan/vaf-install/releases/latest) and place it in `/data/payloads`, and then just go to GoldHEN Settings -> `Utilities` -> `PayLoader` -> `LaunchPad` -> Find `vaf-install.elf` -> And execute it.
+- ~~Just execute `Vue-After-Slop (vaf-install)` payload from WebKitty Homebrew tab!~~
 
 # FAQ & Troubleshooting
 
