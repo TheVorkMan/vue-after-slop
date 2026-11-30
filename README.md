@@ -7,7 +7,7 @@
     Vue-After-Free, but purple.
 </p>
 
-# What this fork does ?
+# What does this fork do?
 This fork refactors many parts of original implementations and ports a new kernel exploit, and it's supposed to be chained with another Userland exploit (such as Slopkit or the previous Vue-After-Free installation) to be installed. So only the Manual method left. **It was made largerly relying on AI code.**
 
 Also check out [vaf-install](https://github.com/TheVorkMan/vaf-install) which was designed for this project!
@@ -35,12 +35,9 @@ And it's also fast (compared to BD-JB, loading Slopkit website from cache). How 
 It's, also, stable.
 Below are requirments and instructions on how to install Vue-After-Free.
 
-## Requirements
-~~*A network connection of any kind is required, before trying to run Vue please connect to a local network even if it does not have internet.*~~
+## Installation
 
-No longer needed!
-
-### For Jailbroken PS4
+### Requirements
   * Fake or legit activated PS4 user account.
   * Possibly internet access one-time.
   * Or USB flash drive or FTP access to the console.
@@ -48,7 +45,7 @@ No longer needed!
   * Optionally, PKG files PlayStation Vue 1.01 base and 1.24 patch. [Download](https://www.mediafire.com/file/45owcabezln2ykm/CUSA00960.zip/file)   
 
 
-### Setup Instructions
+### Instructions
 <details>
 <summary>Connecting to the internet (if you don't know).</summary>
 
@@ -69,18 +66,33 @@ No longer needed!
 
 </details>
 
-### Installation (`vaf-install` payload, or without)
-
 
 <details>
 <summary>WebKitty</summary>
 
-# SOON
+* **Setup**
+
+  1. Jailbreak your console.
+  2. Press down to get to the payloads.
+  3. Go to `Homebrew` tab.
+  4. Execute `PlayStation Vue v1.24` to install Vue app
+    * It might take multiply tries to install it. If it says any errors or doesn't download 1.24 patch after base, execute it again.
+
+  
+  5. *If you haven't already activated your account* -- Execute `Apollo Save Tool` to install Apollo.
+  6. Open Apollo, then fake activate your account by going to `User Tools` -> `Activate PS4 Accounts`, and follow the instruction and then, exit. *(**Dumbed down:** press R2 then X and then keep pressing `O` till you are asked if you want to exit to the XMB accept with `X` then restart the console and jailbreak again.)*
+  7. Execute `Vue-After-Slop (vaf-install)` to setup VAF.
+  8. You are done!
+
+* **Post-install**
+
+  9. To load GoldHEN payload in `/data/`, place it in the root of your USB storage, plug it in PS4. It will be loaded from `/data/` in the future so you do not need the USB after the first time. (But WebKitty might've done this already!)
+  10. Go to home screen, go to Vue app, run the exploit by pressing on the jailbreak button or configure auto-start. Auto-close can be also enabled.
 
 </details>
 
 <details>
-<summary>Manually loading files in.</summary>
+<summary>Manually loading files in</summary>
 
 * **Setup**
 
@@ -139,8 +151,7 @@ No longer needed!
 </details>
 
 Updating existing Vue-After-Free:
-- Download the `vaf-install.elf` from [vaf-install releases](https://github.com/TheVorkMan/vaf-install/releases/latest) and place it in `/data/payloads`, and then just go to GoldHEN Settings -> `Utilities` -> `PayLoader` -> `LaunchPad` -> Find `vaf-install.elf` -> And execute it.
-- ~~Just execute `Vue-After-Slop (vaf-install)` payload from WebKitty Homebrew tab!~~
+- Just execute `Vue-After-Slop (vaf-install)` payload from WebKitty Homebrew tab!
 
 # FAQ & Troubleshooting
 
